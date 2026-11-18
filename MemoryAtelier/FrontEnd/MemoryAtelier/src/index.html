@@ -23,15 +23,50 @@
   <meta name="twitter:description" content="Ръчно изработени декорации, свещи, кашпи и подаръци с любов към детайла.">
   <meta name="twitter:image" content="https://memoryatelier.bg/roundedLogo.png">
 
+  <!-- Self-hosted fonts (no third-party request before cookie consent) -->
+  <link rel="stylesheet" href="/fonts/fonts.css">
+
   <link rel="icon" type="image/png" href="roundedLogo.png" />
   <link rel="apple-touch-icon" href="roundedLogo.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Memory Atelier",
-    "url": "https://memoryatelier.bg/",
-    "logo": "https://memoryatelier.bg/roundedLogo.png"
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://memoryatelier.bg/#organization",
+        "name": "Memory Atelier",
+        "url": "https://memoryatelier.bg/",
+        "logo": "https://memoryatelier.bg/roundedLogo.png",
+        "description": "Bulgarian online shop for handmade home decorations, candles, planters and gifts.",
+        "email": "memoryatelier25@gmail.com",
+        "areaServed": "BG",
+        "knowsLanguage": ["bg", "en"],
+        "sameAs": [
+          "https://www.instagram.com/memoryatelier25/",
+          "https://www.facebook.com/profile.php?id=61582893020301"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer service",
+          "email": "memoryatelier25@gmail.com",
+          "availableLanguage": ["Bulgarian", "English"]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://memoryatelier.bg/#website",
+        "name": "Memory Atelier",
+        "url": "https://memoryatelier.bg/",
+        "inLanguage": ["bg", "en"],
+        "publisher": { "@id": "https://memoryatelier.bg/#organization" },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://memoryatelier.bg/home?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    ]
   }
   </script>
 </head>

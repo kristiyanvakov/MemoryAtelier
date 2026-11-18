@@ -31,6 +31,7 @@ app.get('/sitemap.xml', async (req, res) => {
       return;
     }
     const xml = await upstream.text();
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
     res.type('application/xml').send(xml);
   } catch (err) {
     console.error('Failed to fetch /sitemap.xml from backend', err);
@@ -41,18 +42,50 @@ app.get('/sitemap.xml', async (req, res) => {
 /**
  * Serve static files from /browser
  */
+// Файловете с хеш в името (main-ABC12345.js, chunk-*.js, styles-*.css) и шрифтовете в /fonts
+// никога не се променят под същото име — кешират се за година. Всичко останало (robots.txt, llms.txt,
+// favicon, лого) има непроменливо име, затова се ревалидира на час, иначе промените няма да стигат до хората.
+const FINGERPRINTED = /-[A-Z0-9]{8}\.(js|css|woff2?|png|jpe?g|webp|svg)$/;
+
 app.use(
   express.static(browserDistFolder, {
-    maxAge: '1y',
     index: false,
     redirect: false,
+    etag: true,
+    setHeaders(res, filePath) {
+      const normalized = filePath.replace(/\\/g, '/');
+      if (FINGERPRINTED.test(normalized) || normalized.includes('/fonts/') || normalized.includes('/media/')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+      }
+    },
   }),
 );
+
+// Страници, които зависят от потребителя или са само клиентски — не се кешират от браузъра/CDN.
+const PRIVATE_PREFIXES = [
+  '/admin', '/cart', '/checkout', '/profile', '/favourites',
+  '/sign-in', '/signup', '/forgot-password', '/reset-password',
+];
+
+function cacheControlForPage(path: string): string {
+  if (PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(p + '/'))) {
+    return 'private, no-store';
+  }
+  // Продуктовите страници се рендират на всяка заявка (цена/наличност) — кратък CDN кеш.
+  if (path.startsWith('/product/')) {
+    return 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
+  }
+  return 'public, max-age=0, s-maxage=300, stale-while-revalidate=600';
+}
 
 /**
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
+  res.setHeader('Cache-Control', cacheControlForPage(req.path));
+  res.vary('Accept-Encoding');
   angularApp
     .handle(req)
     .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
@@ -64,6 +97,7 @@ app.use((req, res, next) => {
  * връщаме клиентската обвивка със статус 404 — Angular router-ът я хваща с NotFound компонента.
  */
 app.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
   res.status(404).sendFile(join(browserDistFolder, 'index.csr.html'), (err) => {
     if (err) {
       next(err);

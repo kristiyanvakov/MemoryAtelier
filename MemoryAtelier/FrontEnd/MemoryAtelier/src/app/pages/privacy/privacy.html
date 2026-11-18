@@ -17,13 +17,25 @@
       </section>
 
       <section>
-        <h2>2. Локално съхранение и "бисквитки"</h2>
-        <p>Не използваме бисквитки за реклама, проследяване или анализ на трафика. В браузъра ви локално се пазят единствено:</p>
-        <ul>
-          <li>токенът за вход, за да останете вписани между посещенията;</li>
-          <li>избраният от вас език на сайта (БГ/EN).</li>
-        </ul>
-        <p>Тези данни се пазят локално във вашия браузър и не се споделят с рекламни мрежи.</p>
+        <h2>2. Бисквитки и локално съхранение</h2>
+        <p>Бисквитките са малки файлове, които сайтът записва във вашия браузър. Използваме и локално съхранение (localStorage и sessionStorage), което работи сходно. Не използваме бисквитки за реклама или проследяване и в момента не ползваме инструменти за статистика. При първо посещение можете да приемете всички, да откажете незадължителните или да изберете сами. Необходимите се използват винаги, а останалите — само с вашето съгласие.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Име</th><th>Предназначение</th><th>Категория</th><th>Срок</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ma_consent (бисквитка)</td><td>Запомня избора ви за бисквитките.</td><td>Необходима</td><td>6 месеца</td></tr>
+              <tr><td>ma_lang (бисквитка)</td><td>Запомня избрания език (БГ/EN).</td><td>Предпочитания (по избор)</td><td>1 година</td></tr>
+              <tr><td>token, role, name, phone (localStorage)</td><td>Поддържат входа ви в профила, след като се впишете.</td><td>Необходимо</td><td>До изход от профила</td></tr>
+              <tr><td>Флаг за начален екран (sessionStorage)</td><td>Показва началния екран само веднъж на сесия.</td><td>Необходимо</td><td>До затваряне на раздела</td></tr>
+              <tr><td>__cf_bm (бисквитка на Cloudflare)</td><td>Защита от злонамерен автоматизиран трафик. Може да бъде зададена от Cloudflare, през който минава сайтът.</td><td>Необходима (сигурност)</td><td>30 минути</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Снимките на продуктите се зареждат от Supabase, което означава, че браузърът ви изпраща заявка (с IP адрес) към техните сървъри.</p>
+        <h3>Как да промените избора си</h3>
+        <p>Можете да промените или оттеглите съгласието си по всяко време: <button type="button" class="link-btn" (click)="consent.reopen()">{{ i18n.t('cookies.settings') }}</button>. Можете също да изтриете или блокирате бисквитките от настройките на браузъра си, но част от сайта (например входът) може да спре да работи.</p>
       </section>
 
       <section>
@@ -52,13 +64,25 @@
       </section>
 
       <section>
-        <h2>2. Local storage and "cookies"</h2>
-        <p>We don't use cookies for advertising, tracking, or traffic analytics. The only things stored locally in your browser are:</p>
-        <ul>
-          <li>your login token, so you stay signed in between visits;</li>
-          <li>your chosen site language (BG/EN).</li>
-        </ul>
-        <p>This data stays in your own browser and is never shared with advertising networks.</p>
+        <h2>2. Cookies and local storage</h2>
+        <p>Cookies are small files a website saves in your browser. We also use local storage (localStorage and sessionStorage), which works in a similar way. We do not use cookies for advertising or tracking, and we currently use no analytics tools. On your first visit you can accept all, reject the optional ones, or choose for yourself. Necessary items are always used; the others only with your consent.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Purpose</th><th>Category</th><th>Duration</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ma_consent (cookie)</td><td>Remembers your cookie choice.</td><td>Necessary</td><td>6 months</td></tr>
+              <tr><td>ma_lang (cookie)</td><td>Remembers your chosen language (BG/EN).</td><td>Preferences (optional)</td><td>1 year</td></tr>
+              <tr><td>token, role, name, phone (localStorage)</td><td>Keep you signed in once you log in.</td><td>Necessary</td><td>Until you sign out</td></tr>
+              <tr><td>Splash screen flag (sessionStorage)</td><td>Shows the intro screen only once per session.</td><td>Necessary</td><td>Until the tab is closed</td></tr>
+              <tr><td>__cf_bm (Cloudflare cookie)</td><td>Protects against malicious automated traffic. It may be set by Cloudflare, which the site runs behind.</td><td>Necessary (security)</td><td>30 minutes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Product images are loaded from Supabase, which means your browser sends a request (including your IP address) to their servers.</p>
+        <h3>How to change your choice</h3>
+        <p>You can change or withdraw your consent at any time: <button type="button" class="link-btn" (click)="consent.reopen()">{{ i18n.t('cookies.settings') }}</button>. You can also delete or block cookies in your browser settings, but parts of the site (such as signing in) may stop working.</p>
       </section>
 
       <section>

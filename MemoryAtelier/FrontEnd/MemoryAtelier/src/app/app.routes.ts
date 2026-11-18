@@ -35,6 +35,7 @@ export const routes: Routes = [
       { path: 'contact', loadComponent: () => import('./pages/contact/contact').then(m => m.Contact) },
       { path: 'sitemap', loadComponent: () => import('./pages/sitemap/sitemap').then(m => m.Sitemap) },
       { path: 'terms', loadComponent: () => import('./pages/terms/terms').then(m => m.Terms) },
+      { path: 'faq', loadComponent: () => import('./pages/faq/faq').then(m => m.Faq) },
       { path: 'privacy', loadComponent: () => import('./pages/privacy/privacy').then(m => m.Privacy) }
     ]
   },

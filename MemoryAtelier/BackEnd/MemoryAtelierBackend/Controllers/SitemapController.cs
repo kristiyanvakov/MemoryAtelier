@@ -24,7 +24,9 @@ public class SitemapController(AppDbContext db) : ControllerBase
         {
             ($"{SiteUrl}/home", DateTime.UtcNow, "daily", "1.0"),
             ($"{SiteUrl}/contact", DateTime.UtcNow, "monthly", "0.4"),
+            ($"{SiteUrl}/faq", DateTime.UtcNow, "monthly", "0.6"),
             ($"{SiteUrl}/terms", DateTime.UtcNow, "yearly", "0.2"),
+            ($"{SiteUrl}/privacy", DateTime.UtcNow, "yearly", "0.2"),
             ($"{SiteUrl}/sitemap", DateTime.UtcNow, "monthly", "0.2")
         };
 

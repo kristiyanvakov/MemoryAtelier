@@ -38,9 +38,21 @@ export const TRANSLATIONS: Record<'bg' | 'en', Record<string, string>> = {
     'common.products': 'продукта',
 
     // COOKIES
-    'cookies.bannerText': 'Съхраняваме локално само необходимото — данните за вашия вход и избрания език. Не използваме бисквитки за реклама или проследяване.',
+    'cookies.title': 'Вашите бисквитки',
+    'cookies.bannerText': 'Използваме необходими бисквитки, за да работи сайтът, и по избор бисквитка за запомняне на езика ви. Не използваме реклама или проследяване. Можете да приемете, откажете или да изберете сами.',
     'cookies.learnMore': 'Научете повече',
-    'cookies.ok': 'Разбирам',
+    'cookies.acceptAll': 'Приемам всички',
+    'cookies.rejectAll': 'Отказвам по избор',
+    'cookies.customize': 'Настройки',
+    'cookies.save': 'Запази избора',
+    'cookies.necessary': 'Необходими',
+    'cookies.necessaryDesc': 'Запомнят избора ви за бисквитките и входа ви в профила. Сайтът не работи без тях.',
+    'cookies.alwaysOn': 'Винаги активни',
+    'cookies.preferences': 'Предпочитания',
+    'cookies.preferencesDesc': 'Запомнят избрания от вас език (БГ/EN) между посещенията.',
+    'cookies.analytics': 'Статистика',
+    'cookies.analyticsDesc': 'В момента не използваме инструменти за статистика. Ако добавим такива, ще се зареждат само с вашето съгласие.',
+    'cookies.settings': 'Настройки на бисквитките',
 
     // SPLASH
     'splash.hint': 'Кликни, за да продължиш',
@@ -64,6 +76,8 @@ export const TRANSLATIONS: Record<'bg' | 'en', Record<string, string>> = {
     'home.newBadge': 'Ново',
 
     // FOOTER
+    'footer.faq': 'Въпроси и отговори',
+    'faq.title': 'Често задавани въпроси',
     'footer.contact': 'Контакти',
     'footer.sitemap': 'Карта на сайта',
     'footer.terms': 'Общи условия',
@@ -107,7 +121,7 @@ export const TRANSLATIONS: Record<'bg' | 'en', Record<string, string>> = {
     'terms.title': 'Общи условия',
     'terms.updated': 'Последна актуализация: 12.09.2026',
     'privacy.title': 'Политика за поверителност и бисквитки',
-    'privacy.updated': 'Последна актуализация: 13.09.2026',
+    'privacy.updated': 'Последна актуализация: 18.11.2026',
 
     // SIGN IN
     'signin.tagline1': 'Всяко парче',
@@ -536,9 +550,21 @@ export const TRANSLATIONS: Record<'bg' | 'en', Record<string, string>> = {
     'common.products': 'products',
 
     // COOKIES
-    'cookies.bannerText': 'We store locally only what is necessary — your login and language preference. We do not use cookies for advertising or tracking.',
+    'cookies.title': 'Your cookies',
+    'cookies.bannerText': 'We use necessary cookies to make the site work and, optionally, a cookie that remembers your language. We use no advertising or tracking. You can accept, reject, or choose for yourself.',
     'cookies.learnMore': 'Learn more',
-    'cookies.ok': 'I understand',
+    'cookies.acceptAll': 'Accept all',
+    'cookies.rejectAll': 'Reject optional',
+    'cookies.customize': 'Customize',
+    'cookies.save': 'Save choices',
+    'cookies.necessary': 'Necessary',
+    'cookies.necessaryDesc': 'Remember your cookie choice and keep you signed in. The site cannot work without them.',
+    'cookies.alwaysOn': 'Always on',
+    'cookies.preferences': 'Preferences',
+    'cookies.preferencesDesc': 'Remember your chosen language (BG/EN) between visits.',
+    'cookies.analytics': 'Analytics',
+    'cookies.analyticsDesc': 'We do not currently use any analytics tools. If we add any, they will load only with your consent.',
+    'cookies.settings': 'Cookie settings',
 
     // SPLASH
     'splash.hint': 'Click to continue',
@@ -562,6 +588,8 @@ export const TRANSLATIONS: Record<'bg' | 'en', Record<string, string>> = {
     'home.newBadge': 'New',
 
     // FOOTER
+    'footer.faq': 'FAQ',
+    'faq.title': 'Frequently asked questions',
     'footer.contact': 'Contact',
     'footer.sitemap': 'Sitemap',
     'footer.terms': 'Terms & Conditions',
@@ -605,7 +633,7 @@ export const TRANSLATIONS: Record<'bg' | 'en', Record<string, string>> = {
     'terms.title': 'Terms & Conditions',
     'terms.updated': 'Last updated: 12.09.2026',
     'privacy.title': 'Privacy & Cookie Policy',
-    'privacy.updated': 'Last updated: 13.09.2026',
+    'privacy.updated': 'Last updated: 18.11.2026',
 
     // SIGN IN
     'signin.tagline1': 'Every piece',

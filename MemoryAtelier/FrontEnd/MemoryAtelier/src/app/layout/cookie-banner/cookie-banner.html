@@ -1,12 +1,52 @@
-@if (!consent.acknowledged()) {
-  <div class="cookie-banner">
+@if (visible()) {
+  <div class="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-title">
     <div class="cookie-header">
-      <span class="cookie-icon">✿</span>
-      <p class="cookie-text">
-        {{ i18n.t('cookies.bannerText') }}
-        <a class="cookie-link" routerLink="/privacy">{{ i18n.t('cookies.learnMore') }}</a>
-      </p>
+      <span class="cookie-icon" aria-hidden="true">✿</span>
+      <div class="cookie-body">
+        <h2 class="cookie-title" id="cookie-title">{{ i18n.t('cookies.title') }}</h2>
+        <p class="cookie-text">
+          {{ i18n.t('cookies.bannerText') }}
+          <a class="cookie-link" routerLink="/privacy">{{ i18n.t('cookies.learnMore') }}</a>
+        </p>
+      </div>
     </div>
-    <button type="button" class="cookie-btn" (click)="consent.acknowledge()">{{ i18n.t('cookies.ok') }}</button>
+
+    @if (showDetails()) {
+      <div class="cookie-options">
+        <div class="cookie-option">
+          <div class="cookie-option-text">
+            <strong>{{ i18n.t('cookies.necessary') }}</strong>
+            <span>{{ i18n.t('cookies.necessaryDesc') }}</span>
+          </div>
+          <span class="cookie-always">{{ i18n.t('cookies.alwaysOn') }}</span>
+        </div>
+
+        <label class="cookie-option">
+          <div class="cookie-option-text">
+            <strong>{{ i18n.t('cookies.preferences') }}</strong>
+            <span>{{ i18n.t('cookies.preferencesDesc') }}</span>
+          </div>
+          <input type="checkbox" class="cookie-switch" [checked]="prefs()" (change)="prefs.set($any($event.target).checked)" />
+        </label>
+
+        <label class="cookie-option">
+          <div class="cookie-option-text">
+            <strong>{{ i18n.t('cookies.analytics') }}</strong>
+            <span>{{ i18n.t('cookies.analyticsDesc') }}</span>
+          </div>
+          <input type="checkbox" class="cookie-switch" [checked]="analytics()" (change)="analytics.set($any($event.target).checked)" />
+        </label>
+      </div>
+    }
+
+    <div class="cookie-actions">
+      @if (showDetails()) {
+        <button type="button" class="cookie-btn cookie-btn-ghost" (click)="saveChoices()">{{ i18n.t('cookies.save') }}</button>
+      } @else {
+        <button type="button" class="cookie-btn cookie-btn-ghost" (click)="showDetails.set(true)">{{ i18n.t('cookies.customize') }}</button>
+      }
+      <button type="button" class="cookie-btn" (click)="rejectAll()">{{ i18n.t('cookies.rejectAll') }}</button>
+      <button type="button" class="cookie-btn" (click)="acceptAll()">{{ i18n.t('cookies.acceptAll') }}</button>
+    </div>
   </div>
 }
