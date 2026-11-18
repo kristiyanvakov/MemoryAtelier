@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { Footer } from '../footer/footer';
 import { AuthService } from '../../services/auth/auth';
 import { CartService } from '../../services/cartService/cartService';
 import { FavouritesService } from '../../services/favourites/favourites';
@@ -25,7 +26,7 @@ export interface NavCategory {
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet],
+  imports: [CommonModule, RouterOutlet, Footer],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css'
 })
@@ -76,6 +77,10 @@ export class Navbar implements OnInit {
         const q = this.router.parseUrl(event.urlAfterRedirects).queryParams['q'] || '';
         this.searchTerm.set(q);
         this.searchSuggestionsOpen.set(false);
+        // след всяка навигация менютата се затварят, за да не остават отворени върху новата страница
+        this.mobileMenuOpen.set(false);
+        this.mobileSearchOpen.set(false);
+        this.closeMegaMenu();
       }
     });
   }

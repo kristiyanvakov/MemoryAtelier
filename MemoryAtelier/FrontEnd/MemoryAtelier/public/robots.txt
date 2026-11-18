@@ -1,11 +1,31 @@
+# Memory Atelier — https://memoryatelier.bg
+# Public catalogue pages are open to search engines and AI assistants (so they can
+# recommend the shop). Private/account pages are disallowed for everyone.
+# An explicit crawler group replaces the "*" group, so the Disallow list is repeated.
+
 User-agent: *
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: Googlebot
 Allow: /
 Disallow: /admin
 Disallow: /cart
 Disallow: /checkout
 Disallow: /favourites
+Disallow: /profile
 Disallow: /sign-in
 Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
 Disallow: /links
 
 Sitemap: https://memoryatelier.bg/sitemap.xml

@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { PreloadAllModules, provideRouter, withInMemoryScrolling, withPreloading, withViewTransitions } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { authInterceptor } from './services/interceptors/auth-interceptor';
@@ -12,6 +12,11 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
+      // Лениво зареденото се дърпа във фонов режим след първоначалното зареждане, така че
+      // следващите навигации да са мигновени, вместо да чакат мрежата.
+      withPreloading(PreloadAllModules),
+      // Плавен преход (cross-fade) между страниците в браузъри, които го поддържат.
+      withViewTransitions({ skipInitialTransition: true }),
     ),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideClientHydration(

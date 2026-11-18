@@ -1,0 +1,25 @@
+<div class="faq-page">
+  <button class="btn-back" (click)="goHome()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    {{ i18n.t('common.backToShop') }}
+  </button>
+
+  <div class="faq-header">
+    <h1 class="faq-title">{{ i18n.t('faq.title') }}</h1>
+  </div>
+
+  <div class="faq-card">
+    @for (item of items; track item.q.bg) {
+      <section>
+        <h2>{{ i18n.lang() === 'bg' ? item.q.bg : item.q.en }}</h2>
+        <p>{{ i18n.lang() === 'bg' ? item.a.bg : item.a.en }}</p>
+      </section>
+    }
+    <section>
+      <p>
+        <a routerLink="/terms">{{ i18n.t('footer.terms') }}</a> ·
+        <a routerLink="/contact">{{ i18n.t('footer.contact') }}</a>
+      </p>
+    </section>
+  </div>
+</div>
