@@ -111,6 +111,24 @@
                 }
               </div>
 
+              @if (order.status === 'Cancelled') {
+                <div class="order-track-cancelled">
+                  <strong>{{ i18n.t('profile.trackCancelled') }}</strong>
+                  @if (order.cancellationNote) {
+                    <span>{{ i18n.t('profile.trackNote') }}: {{ order.cancellationNote }}</span>
+                  }
+                </div>
+              } @else {
+                <ol class="order-track">
+                  @for (step of trackSteps; track step.status; let i = $index) {
+                    <li class="order-track-step" [class.done]="i <= trackIndex(order.status)" [class.current]="i === trackIndex(order.status)">
+                      <span class="order-track-dot"></span>
+                      <span class="order-track-label">{{ i18n.t(step.labelKey) }}</span>
+                    </li>
+                  }
+                </ol>
+              }
+
               <div class="order-card-footer">
                 <span class="order-address">{{ order.deliveryAddress }}</span>
                 <span class="order-total">{{ i18n.t('profile.orderTotal') }}: €{{ order.totalAmount.toFixed(2) }}</span>

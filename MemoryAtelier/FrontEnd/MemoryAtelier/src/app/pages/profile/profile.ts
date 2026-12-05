@@ -112,6 +112,17 @@ export class Profile implements OnInit {
     });
   }
 
+  readonly trackSteps: { status: OrderStatus; labelKey: string }[] = [
+    { status: 'Pending', labelKey: 'profile.trackReceived' },
+    { status: 'Preparing', labelKey: 'profile.trackPreparing' },
+    { status: 'Shipped', labelKey: 'profile.trackShipped' }
+  ];
+
+  trackIndex(status: OrderStatus): number {
+    if (status === 'Delivered') return this.trackSteps.length - 1;
+    return this.trackSteps.findIndex(s => s.status === status);
+  }
+
   statusLabel(status: OrderStatus): string {
     return this.i18n.t(`admin.orders.status${status}`);
   }

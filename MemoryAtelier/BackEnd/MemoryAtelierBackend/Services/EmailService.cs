@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MemoryAtelierBackend.DTOs;
@@ -12,6 +13,62 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
 {
     private readonly EmailSettings _settings = emailOptions.Value;
     private readonly BankTransferSettings _bank = bankOptions.Value;
+
+    // Plain-text alternative for every email. HTML-only messages score higher with spam filters (e.g. abv.bg).
+    private static string HtmlToPlainText(string html)
+    {
+        var text = Regex.Replace(html, @"<(head|style|script)\b[^>]*>.*?</\1>", string.Empty, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"<a\b[^>]*href\s*=\s*""([^""]+)""[^>]*>(.*?)</a>", "$2 ($1)", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"<br\s*/?>|</(p|div|tr|h[1-6]|li|table)>", "\n", RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"</t[dh]>", "  ", RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"<[^>]+>", string.Empty);
+        text = System.Net.WebUtility.HtmlDecode(text);
+        text = Regex.Replace(text, @"[ \t ]+", " ");
+        text = string.Join("\n", text.Split('\n').Select(l => l.Trim()));
+        text = Regex.Replace(text, @"\n{3,}", "\n\n");
+        return text.Trim();
+    }
+
+    private static readonly string[] TextOnlyDomains = ["abv.bg"];
+
+    // Sends the message as multipart (HTML + plain text). Recipients on domains with aggressive spam
+    // filters (TextOnlyDomains) get plain text only. If the server rejects the HTML version, retry as plain text.
+    private async Task DeliverAsync(MimeMessage message, string html)
+    {
+        var text = HtmlToPlainText(html);
+
+        var textOnly = message.To.Mailboxes.Any(m =>
+            TextOnlyDomains.Any(d => m.Domain.Equals(d, StringComparison.OrdinalIgnoreCase)));
+
+        if (textOnly)
+        {
+            message.Body = new TextPart("plain") { Text = text };
+            await SendViaSmtpAsync(message);
+            return;
+        }
+
+        message.Body = new BodyBuilder { HtmlBody = html, TextBody = text }.ToMessageBody();
+
+        try
+        {
+            await SendViaSmtpAsync(message);
+        }
+        catch (Exception ex) when (ex is SmtpCommandException or SmtpProtocolException)
+        {
+            logger.LogWarning(ex, "HTML email to {Recipients} was rejected. Retrying as plain text.", string.Join(", ", message.To));
+            message.Body = new TextPart("plain") { Text = text };
+            await SendViaSmtpAsync(message);
+        }
+    }
+
+    private async Task SendViaSmtpAsync(MimeMessage message)
+    {
+        using var smtp = new SmtpClient();
+        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
+        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
+        await smtp.SendAsync(message);
+        await smtp.DisconnectAsync(true);
+    }
 
     public async Task SendContactMessageAsync(string name, string email, string messageText)
     {
@@ -31,13 +88,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildContactMessageHtml(name, email, messageText)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Contact form message sent from {Email}.", email);
     }
@@ -93,13 +145,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildContactReplyHtml(name, originalMessage, replyText)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Contact reply email sent to {Email}.", email);
     }
@@ -153,13 +200,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildPasswordChangedHtml(customerName)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Password changed notification email sent to {Email}.", customerEmail);
     }
@@ -207,13 +249,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildPasswordResetHtml(customerName, resetLink)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Password reset email sent to {Email}.", customerEmail);
     }
@@ -286,13 +323,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildOrderHtml(customerName, customerEmail, deliveryPhone, deliveryAddress, deliveryMethod, paymentMethod, items, total)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Order notification email sent for customer {CustomerEmail}.", customerEmail);
     }
@@ -324,13 +356,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildOrderConfirmationHtml(customerName, orderId, deliveryAddress, deliveryMethod, paymentMethod, items, total)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Order confirmation email sent for order {OrderId} to {CustomerEmail}.", orderId, customerEmail);
     }
@@ -350,13 +377,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildOrderShippedHtml(customerName, orderRef, deliveryMethodLabel, deliveryAddress)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Order shipped email sent for order {OrderId} to {CustomerEmail}.", orderId, customerEmail);
     }
@@ -395,6 +417,50 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             """;
     }
 
+    public async Task SendOrderPreparingAsync(string customerName, string customerEmail, Guid orderId)
+    {
+        var orderRef = orderId.ToString()[..8].ToUpperInvariant();
+
+        var message = new MimeMessage();
+        message.From.Add(MailboxAddress.Parse(_settings.From));
+        message.To.Add(MailboxAddress.Parse(customerEmail));
+        message.Subject = $"Поръчка №{orderRef} се приготвя";
+
+        await DeliverAsync(message, BuildOrderPreparingHtml(customerName, orderRef));
+
+        logger.LogInformation("Order preparing email sent for order {OrderId} to {CustomerEmail}.", orderId, customerEmail);
+    }
+
+    private static string BuildOrderPreparingHtml(string customerName, string orderRef)
+    {
+        var safeName = System.Net.WebUtility.HtmlEncode(customerName);
+
+        return $$"""
+            <!DOCTYPE html>
+            <html lang="bg">
+            <head>
+              <meta charset="utf-8">
+              <title>Поръчката се приготвя</title>
+            </head>
+            <body style="margin: 0; padding: 24px; background: #fdf8f4; font-family: Lato, Arial, sans-serif; color: #2c1810;">
+              <div style="max-width: 640px; margin: 0 auto; background: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 16px 40px rgba(44, 24, 16, 0.12);">
+                <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
+                  <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
+                  <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">Поръчката ви се приготвя</h1>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{safeName}}! Поръчка №{{orderRef}} е потвърдена и вече я приготвяме.</p>
+                </div>
+
+                <div style="padding: 32px;">
+                  <p style="font-size: 14px; color: #5e4639; line-height: 1.7;">
+                    Ще получите ново съобщение, веднага щом поръчката бъде изпратена. Можете да следите статуса ѝ и в профила си в сайта, в раздел „Поръчки“.
+                  </p>
+                </div>
+              </div>
+            </body>
+            </html>
+            """;
+    }
+
     public async Task SendOrderCancelledAsync(string customerName, string customerEmail, Guid orderId, string? note)
     {
         var orderRef = orderId.ToString()[..8].ToUpperInvariant();
@@ -409,13 +475,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildOrderCancelledHtml(customerName, orderRef, note)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Order cancelled email sent for order {OrderId} to {CustomerEmail}.", orderId, customerEmail);
     }
@@ -474,13 +535,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildFinalShipmentSentHtml(customerName, orderRef, productName, quantity, isSplitRemainder)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Final shipment sent email sent for order {OrderId} to {CustomerEmail}.", orderId, customerEmail);
     }
@@ -547,13 +603,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             HtmlBody = BuildShipmentTimelineUpdateHtml(customerName, orderRef, productName, fulfillmentChoice, quantity, shippedNowQuantity, firstShipmentSentAt, nextShipmentEstimatedAt)
         };
 
-        message.Body = builder.ToMessageBody();
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, SecureSocketOptions.StartTls);
-        await smtp.AuthenticateAsync(_settings.From, _settings.Password);
-        await smtp.SendAsync(message);
-        await smtp.DisconnectAsync(true);
+        await DeliverAsync(message, builder.HtmlBody);
 
         logger.LogInformation("Shipment timeline update email sent for order {OrderId} to {CustomerEmail}.", orderId, customerEmail);
     }

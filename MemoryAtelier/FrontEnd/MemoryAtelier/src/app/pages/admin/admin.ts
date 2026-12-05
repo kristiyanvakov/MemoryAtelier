@@ -164,7 +164,7 @@ export class Admin implements OnInit, AfterViewInit {
   shipmentDrafts = signal<Record<string, { firstShipmentSentAt: string; nextShipmentEstimatedAt: string; finalShipmentSentAt: string }>>({});
   savingItemId = signal<string | null>(null);
 
-  readonly orderStatuses: OrderStatus[] = ['Pending', 'Shipped', 'Cancelled'];
+  readonly orderStatuses: OrderStatus[] = ['Pending', 'Preparing', 'Shipped', 'Cancelled'];
 
   form: CreateProductDto = {
     name: '',
@@ -929,7 +929,7 @@ export class Admin implements OnInit, AfterViewInit {
 
   availableStatusOptions(order: AdminOrder): OrderStatus[] {
     const base: OrderStatus[] = this.hasPendingFulfillmentItems(order)
-      ? ['Pending', 'Cancelled']
+      ? ['Pending', 'Preparing', 'Cancelled']
       : this.orderStatuses;
     return base.includes(order.status) ? base : [...base, order.status];
   }
@@ -968,6 +968,7 @@ export class Admin implements OnInit, AfterViewInit {
   orderStatusLabel(status: OrderStatus): string {
     switch (status) {
       case 'Pending': return this.i18n.t('admin.orders.statusPending');
+      case 'Preparing': return this.i18n.t('admin.orders.statusPreparing');
       case 'Shipped': return this.i18n.t('admin.orders.statusShipped');
       case 'Delivered': return this.i18n.t('admin.orders.statusDelivered');
       case 'Cancelled': return this.i18n.t('admin.orders.statusCancelled');
