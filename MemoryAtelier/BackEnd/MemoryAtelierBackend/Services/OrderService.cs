@@ -206,7 +206,18 @@ public class OrderService(
         {
             var customerName = $"{order.DeliveryFirstName} {order.DeliveryLastName}".Trim();
 
-            if (status == "Shipped" && previousStatus != "Shipped")
+            if (status == "Preparing" && previousStatus != "Preparing")
+            {
+                try
+                {
+                    await emailService.SendOrderPreparingAsync(customerName, order.User.Email, order.Id);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Order {OrderId} status set to Preparing, but the notification email could not be sent.", order.Id);
+                }
+            }
+            else if (status == "Shipped" && previousStatus != "Shipped")
             {
                 try
                 {

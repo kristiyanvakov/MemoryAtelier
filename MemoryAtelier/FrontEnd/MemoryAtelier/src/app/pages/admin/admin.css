@@ -1628,6 +1628,11 @@ select.input:hover {
   color: #8b4513;
 }
 
+.order-status-badge.status-preparing {
+  background: rgba(138, 75, 184, 0.14);
+  color: #6f3a96;
+}
+
 .order-status-badge.status-shipped {
   background: rgba(201, 125, 78, 0.2);
   color: #a8622f;

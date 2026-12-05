@@ -1164,6 +1164,9 @@
               {{ savingStatus() ? i18n.t('admin.orders.saving') : i18n.t('admin.orders.updateStatus') }}
             </button>
           </div>
+          @if (statusDraft() === 'Preparing' && order.status !== 'Preparing') {
+            <span class="reply-meta">{{ i18n.t('admin.orders.preparingNotice') }}</span>
+          }
           @if (statusDraft() === 'Shipped' && order.status !== 'Shipped') {
             <span class="reply-meta">{{ i18n.t('admin.orders.shippedNotice') }}</span>
           }

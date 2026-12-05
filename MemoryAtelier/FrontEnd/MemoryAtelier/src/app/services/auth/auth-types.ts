@@ -114,7 +114,7 @@ export interface ContactMessage {
   repliedAt: string | null;
 }
 
-export type OrderStatus = 'Pending' | 'Shipped' | 'Delivered' | 'Cancelled';
+export type OrderStatus = 'Pending' | 'Preparing' | 'Shipped' | 'Delivered' | 'Cancelled';
 
 export interface AdminOrderItem {
   id: string;
