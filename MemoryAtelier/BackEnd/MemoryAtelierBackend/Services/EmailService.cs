@@ -29,21 +29,19 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
         return text.Trim();
     }
 
-    private static readonly string[] TextOnlyDomains = ["abv.bg"];
+    private static bool RequiresPlainText(MimeMessage message) =>
+        message.To.Mailboxes.Any(mailbox =>
+            string.Equals(mailbox.Domain, "abv.bg", StringComparison.OrdinalIgnoreCase));
 
-    // Sends the message as multipart (HTML + plain text). Recipients on domains with aggressive spam
-    // filters (TextOnlyDomains) get plain text only. If the server rejects the HTML version, retry as plain text.
+    // Send plain text to abv.bg. For other domains, send both versions and retry with plain text
+    // if SMTP rejects the multipart message.
     private async Task DeliverAsync(MimeMessage message, string html)
     {
         var text = HtmlToPlainText(html);
 
-        var textOnly = message.To.Mailboxes.Any(m =>
-            TextOnlyDomains.Any(d => m.Domain.Equals(d, StringComparison.OrdinalIgnoreCase)));
-
-        if (textOnly)
+        if (RequiresPlainText(message))
         {
-            message.Body = new TextPart("plain") { Text = text };
-            await SendViaSmtpAsync(message);
+            await SendPlainTextAsync(message, text);
             return;
         }
 
@@ -56,9 +54,14 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
         catch (Exception ex) when (ex is SmtpCommandException or SmtpProtocolException)
         {
             logger.LogWarning(ex, "HTML email to {Recipients} was rejected. Retrying as plain text.", string.Join(", ", message.To));
-            message.Body = new TextPart("plain") { Text = text };
-            await SendViaSmtpAsync(message);
+            await SendPlainTextAsync(message, text);
         }
+    }
+
+    private Task SendPlainTextAsync(MimeMessage message, string text)
+    {
+        message.Body = new TextPart("plain") { Text = text };
+        return SendViaSmtpAsync(message);
     }
 
     private async Task SendViaSmtpAsync(MimeMessage message)
@@ -372,13 +375,28 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
         message.To.Add(MailboxAddress.Parse(customerEmail));
         message.Subject = $"Поръчка №{orderRef} е изпратена!";
 
-        var builder = new BodyBuilder
+        if (RequiresPlainText(message))
         {
-            HtmlBody = BuildOrderShippedHtml(customerName, orderRef, deliveryMethodLabel, deliveryAddress)
-        };
+            var text = $"""
+                Memory Atelier
 
+                Поръчката е изпратена!
 
-        await DeliverAsync(message, builder.HtmlBody);
+                Здравейте, {customerName}! Поръчка №{orderRef} е на път към вас.
+
+                Данни за доставка
+                {deliveryMethodLabel}
+                {deliveryAddress}
+
+                Благодарим ви, че пазарувате от Memory Atelier!
+                """;
+
+            await SendPlainTextAsync(message, text);
+        }
+        else
+        {
+            await DeliverAsync(message, BuildOrderShippedHtml(customerName, orderRef, deliveryMethodLabel, deliveryAddress));
+        }
 
         logger.LogInformation("Order shipped email sent for order {OrderId} to {CustomerEmail}.", orderId, customerEmail);
     }
