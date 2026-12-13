@@ -6,22 +6,29 @@ namespace MemoryAtelierBackend.Data;
 
 public static class DbSeeder
 {
-    public static void Seed(AppDbContext db)
+    public static void Seed(AppDbContext db, IConfiguration config, ILogger logger)
     {
         if (!db.Users.Any())
         {
-            db.Users.AddRange(
-                new User
+            // Паролата на първия админ идва от конфигурация (Seed:AdminPassword) — никога не е в кода.
+            var adminPassword = config["Seed:AdminPassword"];
+            if (string.IsNullOrWhiteSpace(adminPassword) || adminPassword.Length < 12)
+            {
+                logger.LogWarning("No users exist and Seed:AdminPassword is missing or shorter than 12 characters — admin account was NOT created.");
+            }
+            else
+            {
+                db.Users.Add(new User
                 {
                     Id = Guid.NewGuid(),
                     Name = "Memory Atelier",
                     Email = "memoryatelier25@gmail.com",
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("12345678"),
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(adminPassword),
                     Role = "Admin",
                     CreatedAt = DateTime.UtcNow
-                }
-            );
-            db.SaveChanges();
+                });
+                db.SaveChanges();
+            }
         }
 
         if (!db.Categories.Any())

@@ -1,36 +1,20 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, Injector, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { TRANSLATIONS } from './translations';
-import { CookieConsentService, LANG_COOKIE, readCookie, writeCookie } from '../cookie-consent/cookie-consent';
+import { CookieConsentService, LANG_COOKIE, writeCookie } from '../cookie-consent/cookie-consent';
 
 export type Lang = 'bg' | 'en';
-
-/** Legacy storage key from before the language moved to the `ma_lang` cookie. */
-const LEGACY_STORAGE_KEY = 'ma-lang';
 
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   private readonly consent = inject(CookieConsentService);
-  lang = signal<Lang>(this.readInitialLang());
+  private readonly injector = inject(Injector);
+  private readonly doc = inject(DOCUMENT);
+  // Езикът се определя от URL-а (/en/...) — виж lang-url.ts; тук е само началната стойност.
+  lang = signal<Lang>('bg');
 
   constructor() {
     this.syncDocumentLang(this.lang());
-  }
-
-  private readInitialLang(): Lang {
-    const fromCookie = readCookie(LANG_COOKIE);
-    if (fromCookie === 'bg' || fromCookie === 'en') return fromCookie;
-    try {
-      // One-time migration of the old localStorage value.
-      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacy === 'bg' || legacy === 'en') {
-        localStorage.removeItem(LEGACY_STORAGE_KEY);
-        if (this.consent.preferences()) writeCookie(LANG_COOKIE, legacy, 365);
-        return legacy;
-      }
-    } catch {
-      /* localStorage unavailable */
-    }
-    return 'bg';
   }
 
   setLang(lang: Lang): void {
@@ -47,14 +31,26 @@ export class I18nService {
 
   private syncDocumentLang(lang: Lang): void {
     try {
-      document.documentElement.lang = lang;
+      this.doc.documentElement.lang = lang;
     } catch {
       /* no DOM (e.g. during SSR) */
     }
   }
 
+  /** Прилага език, определен от URL-а (без да записва бисквитка). */
+  applyLang(lang: Lang): void {
+    if (this.lang() === lang) return;
+    this.lang.set(lang);
+    this.syncDocumentLang(lang);
+  }
+
+  /** Превключва езика, като отива на същата страница в другата езикова версия (/en/...). */
   toggle(): void {
-    this.setLang(this.lang() === 'bg' ? 'en' : 'bg');
+    const target: Lang = this.lang() === 'bg' ? 'en' : 'bg';
+    const router = this.injector.get(Router);
+    const tree = router.parseUrl(router.url); // parse маха /en префикса
+    this.setLang(target);
+    router.navigateByUrl(tree, { onSameUrlNavigation: 'reload' });
   }
 
   t(key: string): string {

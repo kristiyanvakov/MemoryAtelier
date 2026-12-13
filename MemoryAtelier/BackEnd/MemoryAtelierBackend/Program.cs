@@ -210,7 +210,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
-    DbSeeder.Seed(db);
+    DbSeeder.Seed(db, app.Configuration, app.Logger);
 }
 
 app.Run();

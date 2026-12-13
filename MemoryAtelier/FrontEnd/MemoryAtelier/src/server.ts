@@ -69,7 +69,8 @@ const PRIVATE_PREFIXES = [
   '/sign-in', '/signup', '/forgot-password', '/reset-password',
 ];
 
-function cacheControlForPage(path: string): string {
+function cacheControlForPage(rawPath: string): string {
+  const path = rawPath.replace(/^\/en(?=\/|$)/, '') || '/';
   if (PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(p + '/'))) {
     return 'private, no-store';
   }

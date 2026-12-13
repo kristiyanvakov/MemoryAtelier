@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, effect, untracked } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Product } from '../../services/auth/auth-types';
@@ -38,6 +38,15 @@ export class ProductDetail implements OnInit {
   public authService = inject(AuthService);
   public i18n = inject(I18nService);
   private seo = inject(SeoService);
+
+  // Смяна на езика (/en <-> /) — прерисува заглавието, описанието и JSON-LD на продукта.
+  private readonly langSeo = effect(() => {
+    this.i18n.lang();
+    untracked(() => {
+      const p = this.product();
+      if (p) this.updateSeo(p);
+    });
+  });
 
   private readonly REVIEWS_API = `${environment.apiUrl}/review`;
 
@@ -106,7 +115,7 @@ export class ProductDetail implements OnInit {
 
   /** Пренасочва стари /product/:id линкове (без slug) към каноничния /product/:id/:slug адрес, без да презарежда компонента. */
   private canonicalizeUrl(p: Product) {
-    const canonicalPath = `/product/${p.id}/${p.slug}`;
+    const canonicalPath = this.seo.localizedPath(`/product/${p.id}/${p.slug}`);
     if (this.location.path() !== canonicalPath) {
       this.location.replaceState(canonicalPath);
     }
@@ -140,12 +149,28 @@ export class ProductDetail implements OnInit {
       description,
       image: p.images.map(i => i.imageUrl),
       sku: p.id,
+      url: this.seo.absoluteUrl(`/product/${p.id}/${p.slug}`),
+      brand: { '@type': 'Brand', name: 'Memory Atelier' },
+      manufacturer: { '@id': 'https://memoryatelier.bg/#organization' },
+      ...(p.categories[0] ? { category: this.i18n.pick(p.categories[0].name, p.categories[0].nameEn) } : {}),
       offers: {
         '@type': 'Offer',
         priceCurrency: 'EUR',
+        itemCondition: 'https://schema.org/NewCondition',
+        seller: { '@id': 'https://memoryatelier.bg/#organization' },
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BG' }
+        },
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'BG',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 14
+        },
         price: p.price.toFixed(2),
         availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-        url: `https://memoryatelier.bg/product/${p.id}/${p.slug}`
+        url: this.seo.absoluteUrl(`/product/${p.id}/${p.slug}`)
       },
       ...(reviews.length > 0 ? {
         aggregateRating: {
@@ -162,9 +187,9 @@ export class ProductDetail implements OnInit {
   private updateBreadcrumbJsonLd(p: Product, name: string) {
     const category = p.categories[0];
     const items = [
-      { name: this.i18n.t('pd.breadcrumbHome'), url: 'https://memoryatelier.bg/home' },
-      ...(category ? [{ name: this.i18n.pick(category.name, category.nameEn), url: 'https://memoryatelier.bg/home' }] : []),
-      { name, url: `https://memoryatelier.bg/product/${p.id}/${p.slug}` }
+      { name: this.i18n.t('pd.breadcrumbHome'), url: this.seo.absoluteUrl('/home') },
+      ...(category ? [{ name: this.i18n.pick(category.name, category.nameEn), url: this.seo.absoluteUrl('/home') }] : []),
+      { name, url: this.seo.absoluteUrl(`/product/${p.id}/${p.slug}`) }
     ];
 
     this.seo.setJsonLd('breadcrumb-jsonld', {
