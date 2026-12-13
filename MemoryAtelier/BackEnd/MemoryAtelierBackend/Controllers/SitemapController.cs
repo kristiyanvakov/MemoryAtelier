@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.EntityFrameworkCore;
 using MemoryAtelierBackend.Data;
 
@@ -13,38 +14,52 @@ public class SitemapController(AppDbContext db) : ControllerBase
     private const string SiteUrl = "https://memoryatelier.bg";
 
     [HttpGet("/sitemap.xml")]
+    [OutputCache(PolicyName = "Catalog")]
     public async Task<IActionResult> GetSitemap()
     {
         var products = await db.Products
             .AsNoTracking()
+            .Where(p => !p.IsHidden && (!p.Categories.Any() || p.Categories.Any(c => !c.IsHidden)))
             .Select(p => new { p.Id, p.Slug, p.CreatedAt })
             .ToListAsync();
 
-        var entries = new List<(string Loc, DateTime LastMod, string ChangeFreq, string Priority)>
+        // Път без езиков префикс; всеки има българска (/path) и английска (/en/path) версия с взаимни hreflang връзки.
+        var entries = new List<(string Path, DateTime LastMod, string ChangeFreq, string Priority)>
         {
-            ($"{SiteUrl}/home", DateTime.UtcNow, "daily", "1.0"),
-            ($"{SiteUrl}/contact", DateTime.UtcNow, "monthly", "0.4"),
-            ($"{SiteUrl}/faq", DateTime.UtcNow, "monthly", "0.6"),
-            ($"{SiteUrl}/terms", DateTime.UtcNow, "yearly", "0.2"),
-            ($"{SiteUrl}/privacy", DateTime.UtcNow, "yearly", "0.2"),
-            ($"{SiteUrl}/sitemap", DateTime.UtcNow, "monthly", "0.2")
+            ("/home", DateTime.UtcNow, "daily", "1.0"),
+            ("/contact", DateTime.UtcNow, "monthly", "0.4"),
+            ("/faq", DateTime.UtcNow, "monthly", "0.6"),
+            ("/terms", DateTime.UtcNow, "yearly", "0.2"),
+            ("/privacy", DateTime.UtcNow, "yearly", "0.2"),
+            ("/sitemap", DateTime.UtcNow, "monthly", "0.2")
         };
 
         entries.AddRange(products.Select(p =>
-            ($"{SiteUrl}/product/{p.Id}/{p.Slug}", p.CreatedAt, "weekly", "0.8")));
+            ($"/product/{p.Id}/{p.Slug}", p.CreatedAt, "weekly", "0.8")));
 
         var xml = new StringBuilder();
         xml.AppendLine("""<?xml version="1.0" encoding="UTF-8"?>""");
-        xml.AppendLine("""<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">""");
+        xml.AppendLine("""<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">""");
+
+        static string Enc(string v) => System.Net.WebUtility.HtmlEncode(v);
 
         foreach (var entry in entries)
         {
-            xml.AppendLine("  <url>");
-            xml.AppendLine($"    <loc>{System.Net.WebUtility.HtmlEncode(entry.Loc)}</loc>");
-            xml.AppendLine($"    <lastmod>{entry.LastMod:yyyy-MM-dd}</lastmod>");
-            xml.AppendLine($"    <changefreq>{entry.ChangeFreq}</changefreq>");
-            xml.AppendLine($"    <priority>{entry.Priority}</priority>");
-            xml.AppendLine("  </url>");
+            var bg = $"{SiteUrl}{entry.Path}";
+            var en = $"{SiteUrl}/en{entry.Path}";
+
+            foreach (var loc in new[] { bg, en })
+            {
+                xml.AppendLine("  <url>");
+                xml.AppendLine($"    <loc>{Enc(loc)}</loc>");
+                xml.AppendLine($"    <xhtml:link rel=\"alternate\" hreflang=\"bg\" href=\"{Enc(bg)}\" />");
+                xml.AppendLine($"    <xhtml:link rel=\"alternate\" hreflang=\"en\" href=\"{Enc(en)}\" />");
+                xml.AppendLine($"    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"{Enc(bg)}\" />");
+                xml.AppendLine($"    <lastmod>{entry.LastMod:yyyy-MM-dd}</lastmod>");
+                xml.AppendLine($"    <changefreq>{entry.ChangeFreq}</changefreq>");
+                xml.AppendLine($"    <priority>{entry.Priority}</priority>");
+                xml.AppendLine("  </url>");
+            }
         }
 
         xml.AppendLine("</urlset>");

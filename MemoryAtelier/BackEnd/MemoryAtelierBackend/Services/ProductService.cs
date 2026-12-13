@@ -34,7 +34,8 @@ public class ProductService(AppDbContext db, IOutputCacheStore cache)
     public async Task<ProductDto?> GetByIdAsync(Guid id, bool isAdmin = false)
     {
         var p = await db.Products.Include(p => p.Categories).Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == id);
-        return p == null ? null : ToDto(p, isAdmin);
+        if (p == null || (!isAdmin && !IsVisibleToPublic(p))) return null;
+        return ToDto(p, isAdmin);
     }
 
     // Продукт се вижда публично, ако не е скрит сам по себе си и има поне една видима категория (или изобщо няма категории).

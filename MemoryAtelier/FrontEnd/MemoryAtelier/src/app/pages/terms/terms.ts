@@ -15,6 +15,8 @@ export class Terms {
     seo.update({
       title: 'Общи условия | Memory Atelier',
       description: 'Общи условия за поръчки, плащане, доставка и връщане в Memory Atelier.',
+      titleEn: 'Terms & Conditions | Memory Atelier',
+      descriptionEn: 'Terms for orders, payment, delivery and returns at Memory Atelier.',
       path: '/terms'
     });
   }
