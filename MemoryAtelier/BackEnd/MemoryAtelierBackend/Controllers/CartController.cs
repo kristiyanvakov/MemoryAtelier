@@ -17,8 +17,11 @@ public class CartController(CartService cartService) : ControllerBase
     public async Task<IActionResult> GetCart() => Ok(await cartService.GetCartAsync(UserId));
 
     [HttpPost]
-    public async Task<IActionResult> AddToCart([FromBody] AddToCartDto dto) =>
-        Ok(await cartService.AddToCartAsync(UserId, dto));
+    public async Task<IActionResult> AddToCart([FromBody] AddToCartDto dto)
+    {
+        var item = await cartService.AddToCartAsync(UserId, dto);
+        return item == null ? BadRequest("Invalid product or quantity.") : Ok(item);
+    }
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> UpdateCart(Guid id, [FromBody] UpdateCartDto dto)

@@ -21,12 +21,18 @@ public class CartService(AppDbContext db)
             )).ToListAsync();
     }
 
-    public async Task<CartItemDto> AddToCartAsync(Guid userId, AddToCartDto dto)
+    private const int MaxCartQuantity = 999;
+
+    public async Task<CartItemDto?> AddToCartAsync(Guid userId, AddToCartDto dto)
     {
+        if (dto.Quantity < 1 || dto.Quantity > MaxCartQuantity) return null;
+        var visible = await db.Products.AnyAsync(p => p.Id == dto.ProductId && !p.IsHidden);
+        if (!visible) return null;
+
         var existing = await db.CartItems.FirstOrDefaultAsync(c => c.UserId == userId && c.ProductId == dto.ProductId);
         if (existing != null)
         {
-            existing.Quantity += dto.Quantity;
+            existing.Quantity = Math.Min(MaxCartQuantity, existing.Quantity + dto.Quantity);
             // количеството се промени — предишният избор (разделяне/изчакване) вече не е валиден
             existing.FulfillmentChoice = null;
             await db.SaveChangesAsync();
@@ -55,7 +61,7 @@ public class CartService(AppDbContext db)
     public async Task<bool> UpdateCartAsync(Guid userId, Guid cartItemId, UpdateCartDto dto)
     {
         var item = await db.CartItems.FirstOrDefaultAsync(c => c.Id == cartItemId && c.UserId == userId);
-        if (item == null) return false;
+        if (item == null || dto.Quantity < 1 || dto.Quantity > MaxCartQuantity) return false;
         item.Quantity = dto.Quantity;
         item.FulfillmentChoice = dto.FulfillmentChoice;
         await db.SaveChangesAsync();

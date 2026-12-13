@@ -15,6 +15,8 @@ export class Sitemap {
     seo.update({
       title: 'Карта на сайта | Memory Atelier',
       description: 'Всички страници на Memory Atelier на едно място.',
+      titleEn: 'Site map | Memory Atelier',
+      descriptionEn: 'All Memory Atelier pages in one place.',
       path: '/sitemap'
     });
   }

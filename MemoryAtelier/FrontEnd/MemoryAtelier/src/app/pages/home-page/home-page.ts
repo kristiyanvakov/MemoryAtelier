@@ -151,6 +151,8 @@ export class HomePage implements OnInit, OnDestroy {
     this.seo.update({
       title: 'Memory Atelier — Ръчно изработени съкровища',
       description: 'Ръчно изработени декорации, свещи, кашпи и подаръци с любов към детайла. Разгледайте колекцията на Memory Atelier.',
+      titleEn: 'Memory Atelier — Handmade treasures',
+      descriptionEn: 'Handmade home decorations, candles, planters and gifts made with love for detail. Browse the Memory Atelier collection.',
       path: '/home'
     });
 

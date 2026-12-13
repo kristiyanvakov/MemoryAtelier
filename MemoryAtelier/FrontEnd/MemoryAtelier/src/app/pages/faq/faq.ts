@@ -68,6 +68,8 @@ export class Faq {
     seo.update({
       title: 'Често задавани въпроси | Memory Atelier',
       description: 'Отговори за поръчки, плащане, доставка и връщане в Memory Atelier — български онлайн магазин за ръчно изработени подаръци и декорации.',
+      titleEn: 'Frequently asked questions | Memory Atelier',
+      descriptionEn: 'Answers about ordering, payment, delivery and returns at Memory Atelier — a Bulgarian online shop for handmade gifts and decor.',
       path: '/faq'
     });
     // Структурираните данни са на български — езикът на индексираната версия на страницата.

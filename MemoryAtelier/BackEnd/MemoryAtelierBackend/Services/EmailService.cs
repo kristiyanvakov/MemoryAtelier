@@ -97,6 +97,9 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
         logger.LogInformation("Contact form message sent from {Email}.", email);
     }
 
+    /// <summary>HTML-кодира текст, въведен от потребител, преди да влезе в имейл шаблон.</summary>
+    private static string E(string? value) => System.Net.WebUtility.HtmlEncode(value ?? string.Empty);
+
     private static string BuildContactMessageHtml(string name, string email, string messageText)
     {
         var safeMessage = System.Net.WebUtility.HtmlEncode(messageText).Replace("\n", "<br>");
@@ -118,8 +121,8 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px;">
                   <div style="margin-bottom: 24px; padding: 20px; background: #f7ede6; border-radius: 18px;">
                     <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #8b4513; margin-bottom: 8px;">От</div>
-                    <div style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">{{name}}</div>
-                    <div style="font-size: 15px; color: #5e4639;">{{email}}</div>
+                    <div style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">{{E(name)}}</div>
+                    <div style="font-size: 15px; color: #5e4639;">{{E(email)}}</div>
                   </div>
 
                   <div style="padding: 20px 24px; background: #f7ede6; border-radius: 18px; font-size: 15px; line-height: 1.7; color: #2c1810;">
@@ -171,7 +174,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
                   <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">Отговор на вашето съобщение</h1>
-                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{name}}! Ето нашия отговор на въпроса, който ни изпратихте.</p>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(name)}}! Ето нашия отговор на въпроса, който ни изпратихте.</p>
                 </div>
 
                 <div style="padding: 32px;">
@@ -225,7 +228,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
                   <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">🔒 Паролата беше сменена</h1>
-                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{customerName}}! Паролата на профила ви в Memory Atelier беше сменена на {{changedAt}} ч. (UTC).</p>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! Паролата на профила ви в Memory Atelier беше сменена на {{changedAt}} ч. (UTC).</p>
                 </div>
 
                 <div style="padding: 32px;">
@@ -274,7 +277,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
                   <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">🔑 Възстановяване на паролата</h1>
-                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{customerName}}! Получихме заявка за смяна на паролата на профила ви.</p>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! Получихме заявка за смяна на паролата на профила ви.</p>
                 </div>
 
                 <div style="padding: 32px;">
@@ -415,14 +418,14 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
                   <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 30px;">📦 Поръчката е изпратена!</h1>
-                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{customerName}}! Поръчка №{{orderRef}} е на път към вас.</p>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! Поръчка №{{orderRef}} е на път към вас.</p>
                 </div>
 
                 <div style="padding: 32px;">
                   <div style="padding: 20px 24px; background: #f7ede6; border-radius: 18px;">
                     <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #8b4513; margin-bottom: 8px;">Данни за доставка</div>
                     <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">{{deliveryMethodLabel}}</div>
-                    <div style="font-size: 15px; color: #5e4639;">{{deliveryAddress}}</div>
+                    <div style="font-size: 15px; color: #5e4639;">{{E(deliveryAddress)}}</div>
                   </div>
 
                   <p style="margin-top: 24px; font-size: 14px; color: #5e4639; line-height: 1.7;">
@@ -523,7 +526,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
                   <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">Поръчката е отказана</h1>
-                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{customerName}}! За съжаление поръчка №{{orderRef}} беше отказана.</p>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! За съжаление поръчка №{{orderRef}} беше отказана.</p>
                 </div>
 
                 <div style="padding: 32px;">
@@ -578,13 +581,13 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
                   <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">{{heading}}</h1>
-                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{customerName}}! {{intro}}</p>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! {{intro}}</p>
                 </div>
 
                 <div style="padding: 32px;">
                   <div style="padding: 20px 24px; background: #f7ede6; border-radius: 18px;">
                     <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #8b4513; margin-bottom: 8px;">Продукт</div>
-                    <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">{{productName}}</div>
+                    <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">{{E(productName)}}</div>
                     <div style="font-size: 15px; color: #5e4639;">{{quantity}} бр.</div>
                   </div>
 
@@ -669,7 +672,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
                   <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">Актуализация за вашата поръчка</h1>
-                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{customerName}}! Имаме новини за поръчка №{{orderRef}} — продукт „{{productName}}“.</p>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! Имаме новини за поръчка №{{orderRef}} — продукт „{{E(productName)}}“.</p>
                 </div>
 
                 <div style="padding: 32px;">
@@ -709,7 +712,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
         {
             rows.AppendLine($$"""
                 <tr>
-                  <td style="padding: 14px 16px; border-bottom: 1px solid #f1dfd3; color: #2c1810;">{{item.ProductName}}{{FulfillmentNoteHtml(item)}}</td>
+                  <td style="padding: 14px 16px; border-bottom: 1px solid #f1dfd3; color: #2c1810;">{{E(item.ProductName)}}{{FulfillmentNoteHtml(item)}}</td>
                   <td style="padding: 14px 16px; border-bottom: 1px solid #f1dfd3; color: #2c1810; text-align: center;">{{item.Quantity}}</td>
                   <td style="padding: 14px 16px; border-bottom: 1px solid #f1dfd3; color: #2c1810; text-align: right;">{{FormatMoney(item.Price)}}</td>
                   <td style="padding: 14px 16px; border-bottom: 1px solid #f1dfd3; color: #2c1810; text-align: right; font-weight: 700;">{{FormatMoney(item.Price * item.Quantity)}}</td>
@@ -771,7 +774,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
                   <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 32px;">Благодарим за поръчката!</h1>
-                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{customerName}}! {{introText}}</p>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! {{introText}}</p>
                   {{backorderBanner}}
                 </div>
 
@@ -779,7 +782,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                   <div style="margin-bottom: 24px; padding: 20px; background: #f7ede6; border-radius: 18px;">
                     <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #8b4513; margin-bottom: 8px;">Данни за доставка</div>
                     <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">{{deliveryMethodLabel}}</div>
-                    <div style="font-size: 15px; color: #5e4639;">{{deliveryAddress}}</div>
+                    <div style="font-size: 15px; color: #5e4639;">{{E(deliveryAddress)}}</div>
                   </div>
 
                   <table style="width: 100%; border-collapse: collapse; border-radius: 18px; overflow: hidden; border: 1px solid #f1dfd3;">
@@ -880,15 +883,15 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
                 <div style="padding: 32px;">
                   <div style="margin-bottom: 24px; padding: 20px; background: #f7ede6; border-radius: 18px;">
                     <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #8b4513; margin-bottom: 8px;">Данни за клиента</div>
-                    <div style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">{{customerName}}</div>
-                    <div style="font-size: 15px; color: #5e4639;">{{customerEmail}}</div>
-                    <div style="font-size: 15px; color: #5e4639;">{{deliveryPhone}}</div>
+                    <div style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">{{E(customerName)}}</div>
+                    <div style="font-size: 15px; color: #5e4639;">{{E(customerEmail)}}</div>
+                    <div style="font-size: 15px; color: #5e4639;">{{E(deliveryPhone)}}</div>
                   </div>
 
                   <div style="margin-bottom: 24px; padding: 20px; background: #f7ede6; border-radius: 18px;">
                     <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #8b4513; margin-bottom: 8px;">Данни за доставка</div>
                     <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">{{deliveryMethodLabel}}</div>
-                    <div style="font-size: 15px; color: #5e4639; margin-bottom: 10px;">{{deliveryAddress}}</div>
+                    <div style="font-size: 15px; color: #5e4639; margin-bottom: 10px;">{{E(deliveryAddress)}}</div>
                     <div style="font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #8b4513;">Начин на плащане</div>
                     <div style="font-size: 15px; color: #5e4639;">{{paymentMethodLabel}}</div>
                   </div>

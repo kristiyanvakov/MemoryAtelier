@@ -18,6 +18,30 @@ public class OrderService(
             return (null, "Order must include at least one item.");
         }
 
+        if (string.IsNullOrWhiteSpace(dto.DeliveryAddress) || string.IsNullOrWhiteSpace(dto.DeliveryFirstName)
+            || string.IsNullOrWhiteSpace(dto.DeliveryLastName) || string.IsNullOrWhiteSpace(dto.DeliveryPhone))
+        {
+            return (null, "Delivery details are required.");
+        }
+
+        if (dto.DeliveryAddress.Length > 500 || dto.DeliveryFirstName.Length > 100 || dto.DeliveryLastName.Length > 100
+            || dto.DeliveryPhone.Length > 30 || (dto.Notes?.Length ?? 0) > 1000)
+        {
+            return (null, "One or more fields are too long.");
+        }
+
+        var deliveryMethod = string.IsNullOrWhiteSpace(dto.DeliveryMethod) ? "Address" : dto.DeliveryMethod.Trim();
+        var paymentMethod = string.IsNullOrWhiteSpace(dto.PaymentMethod) ? "CashOnDelivery" : dto.PaymentMethod.Trim();
+        if (deliveryMethod is not ("Address" or "SpeedyOffice") || paymentMethod is not ("CashOnDelivery" or "BankTransfer"))
+        {
+            return (null, "Invalid delivery or payment method.");
+        }
+
+        if (dto.Items.Any(i => i.FulfillmentChoice is not (null or "" or "Split" or "Wait")))
+        {
+            return (null, "Invalid fulfillment choice.");
+        }
+
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
         if (user == null)
         {
@@ -33,14 +57,14 @@ public class OrderService(
             .GroupBy(item => item.ProductId)
             .ToDictionary(group => group.Key, group => group.First().FulfillmentChoice);
 
-        if (requestedQuantities.Values.Any(quantity => quantity <= 0))
+        if (requestedQuantities.Values.Any(quantity => quantity <= 0 || quantity > 999))
         {
-            return (null, "All item quantities must be positive.");
+            return (null, "Item quantities must be between 1 and 999.");
         }
 
         var productIds = requestedQuantities.Keys.ToList();
         var products = await db.Products
-            .Where(product => productIds.Contains(product.Id))
+            .Where(product => productIds.Contains(product.Id) && !product.IsHidden)
             .ToDictionaryAsync(product => product.Id);
 
         if (products.Count != productIds.Count)
@@ -56,21 +80,22 @@ public class OrderService(
             Id = Guid.NewGuid(),
             UserId = userId,
             DeliveryAddress = dto.DeliveryAddress.Trim(),
-            DeliveryMethod = string.IsNullOrWhiteSpace(dto.DeliveryMethod) ? "Address" : dto.DeliveryMethod.Trim(),
+            DeliveryMethod = deliveryMethod,
             DeliveryFirstName = dto.DeliveryFirstName.Trim(),
             DeliveryLastName = dto.DeliveryLastName.Trim(),
             DeliveryPhone = dto.DeliveryPhone.Trim(),
             Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes.Trim(),
-            PaymentMethod = string.IsNullOrWhiteSpace(dto.PaymentMethod) ? "CashOnDelivery" : dto.PaymentMethod.Trim(),
+            PaymentMethod = paymentMethod,
             Status = "Pending",
             CreatedAt = DateTime.UtcNow
         };
 
+        var stockDecrements = new List<(Guid ProductId, int Quantity)>();
         foreach (var (productId, quantity) in requestedQuantities)
         {
             var product = products[productId];
             var availableAtOrderTime = product.Stock;
-            product.Stock = Math.Max(0, product.Stock - quantity);
+            stockDecrements.Add((productId, quantity));
 
             var fulfillmentChoice = fulfillmentChoices.GetValueOrDefault(productId);
             var shippedNowQuantity = fulfillmentChoice == "Split"
@@ -91,8 +116,20 @@ public class OrderService(
 
         order.TotalAmount = order.Items.Sum(item => item.UnitPrice * item.Quantity);
 
+        await using var tx = await db.Database.BeginTransactionAsync();
         db.Orders.Add(order);
         await db.SaveChangesAsync();
+
+        // Атомично намаляване на наличността (не пада под 0) — без загуба на обновявания при паралелни поръчки.
+        foreach (var (productId, quantity) in stockDecrements)
+        {
+            var q = quantity;
+            await db.Products
+                .Where(p => p.Id == productId)
+                .ExecuteUpdateAsync(set => set.SetProperty(p => p.Stock, p => p.Stock >= q ? p.Stock - q : 0));
+        }
+
+        await tx.CommitAsync();
 
         await cartService.ClearCartAsync(userId);
 

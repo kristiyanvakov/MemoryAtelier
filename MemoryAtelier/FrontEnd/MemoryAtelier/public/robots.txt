@@ -18,14 +18,24 @@ User-agent: Bingbot
 User-agent: Googlebot
 Allow: /
 Disallow: /admin
+Disallow: /en/admin
 Disallow: /cart
+Disallow: /en/cart
 Disallow: /checkout
+Disallow: /en/checkout
 Disallow: /favourites
+Disallow: /en/favourites
 Disallow: /profile
+Disallow: /en/profile
 Disallow: /sign-in
+Disallow: /en/sign-in
 Disallow: /signup
+Disallow: /en/signup
 Disallow: /forgot-password
+Disallow: /en/forgot-password
 Disallow: /reset-password
+Disallow: /en/reset-password
 Disallow: /links
+Disallow: /en/links
 
 Sitemap: https://memoryatelier.bg/sitemap.xml

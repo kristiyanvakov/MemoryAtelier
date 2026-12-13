@@ -29,6 +29,8 @@ export class Contact {
     seo.update({
       title: 'Контакти | Memory Atelier',
       description: 'Свържете се с Memory Atelier — пишете ни въпроси, поръчки по индивидуален проект или обратна връзка.',
+      titleEn: 'Contact | Memory Atelier',
+      descriptionEn: 'Get in touch with Memory Atelier — questions, custom orders or feedback.',
       path: '/contact'
     });
   }

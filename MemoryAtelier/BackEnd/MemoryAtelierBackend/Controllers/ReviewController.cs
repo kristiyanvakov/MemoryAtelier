@@ -1,6 +1,7 @@
 ﻿using MemoryAtelierBackend.Data;
 using MemoryAtelierBackend.DTOs;
 using MemoryAtelierBackend.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -17,6 +18,7 @@ public class ReviewController : ControllerBase
     public async Task<IActionResult> GetByProduct(Guid productId)
     {
         var reviews = await _db.Reviews
+            .AsNoTracking()
             .Where(r => r.ProductId == productId)
             .OrderByDescending(r => r.CreatedAt)
             .Select(r => new ReviewDto
@@ -34,6 +36,7 @@ public class ReviewController : ControllerBase
 
     // POST api/review/{productId}
     [HttpPost("{productId}")]
+    [Authorize]
     public async Task<IActionResult> Create(Guid productId, [FromBody] CreateReviewDto dto)
     {
         if (dto.Rating < 1 || dto.Rating > 5)
@@ -42,7 +45,12 @@ public class ReviewController : ControllerBase
         if (string.IsNullOrWhiteSpace(dto.Comment))
             return BadRequest("Comment is required.");
 
-        // вземи името от JWT ако си логнат, иначе "Anonymous"
+        if (dto.Comment.Length > 2000)
+            return BadRequest("Comment is too long.");
+
+        if (!await _db.Products.AnyAsync(p => p.Id == productId))
+            return NotFound();
+
         var userName = User.FindFirstValue(ClaimTypes.Name) ?? "Anonymous";
 
         var review = new Review
@@ -70,6 +78,7 @@ public class ReviewController : ControllerBase
 
     // DELETE api/review/{id}
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var review = await _db.Reviews.FindAsync(id);

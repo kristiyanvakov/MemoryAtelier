@@ -12,9 +12,10 @@ export const serverRoutes: ServerRoute[] = [
   // Продуктовите данни се сменят без ребилд — рендират се на сървъра при всяка заявка.
   { path: 'product/:id', renderMode: RenderMode.Server },
   { path: 'product/:id/:slug', renderMode: RenderMode.Server },
-  // Статично съдържание — prerender-ва се веднъж при build.
+  // Всички останали страници (вкл. /en/... — езикът е в URL-а, а рутовете не са дублирани) се рендират на сървъра;
+  // отговорите се кешират от Cache-Control/CDN (виж server.ts).
   {
     path: '**',
-    renderMode: RenderMode.Prerender,
+    renderMode: RenderMode.Server,
   },
 ];

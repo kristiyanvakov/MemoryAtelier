@@ -16,6 +16,8 @@ export class Privacy {
     seo.update({
       title: 'Политика за поверителност и бисквитки | Memory Atelier',
       description: 'Как Memory Atelier обработва лични данни и локално съхранение (бисквитки/localStorage).',
+      titleEn: 'Privacy & Cookie Policy | Memory Atelier',
+      descriptionEn: 'How Memory Atelier handles personal data and local storage (cookies/localStorage).',
       path: '/privacy'
     });
   }
