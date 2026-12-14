@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { authGuard } from './services/AuthGuard/auth-guard-guard';
 import { adminGuard } from './services/admin/admin';
 import { Navbar } from './layout/navbar/navbar';
@@ -8,11 +9,15 @@ import { Cart } from './pages/cart/cart/cart';
 import { Favourites } from './pages/favourites/favourites';
 import { ProductDetail } from './pages/product-detail/product-detail';
 import { Checkout } from './pages/checkout/checkout';
-import { Splash } from './pages/splash/splash';
 
+
+// Стари адреси /home?category=…&q=… (линкове, търсачки) водят към новата страница с резултати.
+const legacyHomeRedirect: CanActivateFn = route => {
+  const q = route.queryParams;
+  return q['category'] || q['q'] ? inject(Router).createUrlTree(['/shop'], { queryParams: q }) : true;
+};
 
 export const routes: Routes = [
-  { path: '', component: Splash, pathMatch: 'full' },
   { path: 'sign-in', component: SignIn },
   { path: 'signup', component: Signup },
   { path: 'forgot-password', loadComponent: () => import('./pages/forgot-password/forgot-password').then(m => m.ForgotPassword) },
@@ -25,10 +30,16 @@ export const routes: Routes = [
     path: '',
     component: Navbar,
     children: [
-      { path: 'home', loadComponent: () => import('./pages/home-page/home-page').then(m => m.HomePage) },
+      // Магазинът е на главния адрес — без междинен екран. /home остава като псевдоним (стари линкове).
+      { path: '', pathMatch: 'full', canActivate: [legacyHomeRedirect], loadComponent: () => import('./pages/home-page/home-page').then(m => m.HomePage) },
+      { path: 'home', canActivate: [legacyHomeRedirect], loadComponent: () => import('./pages/home-page/home-page').then(m => m.HomePage) },
+      // Категории, търсене и филтри: /shop?category=…&q=…&type=…&occasion=…&price=…&sort=…
+      { path: 'shop', loadComponent: () => import('./pages/shop/shop').then(m => m.Shop) },
+      { path: 'about', loadComponent: () => import('./pages/about/about').then(m => m.About) },
       { path: 'product/:id/:slug', loadComponent: () => import('./pages/product-detail/product-detail').then(m => m.ProductDetail) },
       { path: 'product/:id', loadComponent: () => import('./pages/product-detail/product-detail').then(m => m.ProductDetail) },
-      { path: 'cart', component: Cart, canActivate: [authGuard] },
+      // Количката е достъпна и без вход (гостова количка) — само поръчката изисква профил.
+      { path: 'cart', component: Cart },
       { path: 'favourites', component: Favourites, canActivate: [authGuard] },
       { path: 'profile', loadComponent: () => import('./pages/profile/profile').then(m => m.Profile), canActivate: [authGuard] },
       { path: 'checkout', component: Checkout, canActivate: [authGuard] },

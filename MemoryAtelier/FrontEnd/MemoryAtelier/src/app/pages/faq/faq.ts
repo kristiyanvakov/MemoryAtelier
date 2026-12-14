@@ -20,8 +20,8 @@ const FAQ: FaqItem[] = [
   {
     q: { bg: 'Как мога да направя поръчка?', en: 'How can I place an order?' },
     a: {
-      bg: 'Поръчки се приемат от регистрирани и влезли в профила си потребители. Създайте безплатен профил, добавете продуктите в количката и завършете поръчката от страницата за поръчка.',
-      en: 'Orders are accepted from registered, signed-in users. Create a free account, add products to your cart and complete the order at checkout.'
+      bg: 'Можете да разглеждате и да добавяте продукти в количката без профил — те се запазват. За да завършите поръчката, влезте в профила си или се регистрирате безплатно; количката ви се пренася автоматично.',
+      en: 'You can browse and add products to your cart without an account, and they are kept. To complete the order, sign in or register for free; your cart carries over automatically.'
     }
   },
   {

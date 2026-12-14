@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +26,9 @@ public class SitemapController(AppDbContext db) : ControllerBase
         // Път без езиков префикс; всеки има българска (/path) и английска (/en/path) версия с взаимни hreflang връзки.
         var entries = new List<(string Path, DateTime LastMod, string ChangeFreq, string Priority)>
         {
-            ("/home", DateTime.UtcNow, "daily", "1.0"),
+            ("/", DateTime.UtcNow, "daily", "1.0"),
+            ("/shop", DateTime.UtcNow, "daily", "0.9"),
+            ("/about", DateTime.UtcNow, "monthly", "0.4"),
             ("/contact", DateTime.UtcNow, "monthly", "0.4"),
             ("/faq", DateTime.UtcNow, "monthly", "0.6"),
             ("/terms", DateTime.UtcNow, "yearly", "0.2"),
@@ -46,7 +48,7 @@ public class SitemapController(AppDbContext db) : ControllerBase
         foreach (var entry in entries)
         {
             var bg = $"{SiteUrl}{entry.Path}";
-            var en = $"{SiteUrl}/en{entry.Path}";
+            var en = entry.Path == "/" ? $"{SiteUrl}/en" : $"{SiteUrl}/en{entry.Path}";
 
             foreach (var loc in new[] { bg, en })
             {

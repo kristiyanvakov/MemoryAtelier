@@ -17,7 +17,7 @@
   font-size: 32px;
   color: #2c1810;
 }
-.cart-count { font-size: 14px; color: #aaa; }
+.cart-count { font-size: 14px; color: #6b5547; }
 
 .empty-state {
   text-align: center;
@@ -29,7 +29,7 @@
 }
 .empty-icon { width: 56px; height: 56px; color: #e0d0c4; }
 .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 24px; color: #2c1810; }
-.empty-state p { font-size: 14px; color: #aaa; }
+.empty-state p { font-size: 14px; color: #6b5547; }
 
 .cart-content {
   display: grid;
@@ -61,7 +61,7 @@
 }
 .item-info { flex: 1; }
 .item-name { font-size: 15px; font-weight: 600; color: #2c1810; margin-bottom: 4px; }
-.item-price { font-size: 13px; color: #aaa; }
+.item-price { font-size: 13px; color: #6b5547; }
 .item-qty { display: flex; align-items: center; gap: 10px; }
 .qty-btn {
   width: 28px; height: 28px;
@@ -74,7 +74,7 @@
   display: flex; align-items: center; justify-content: center;
   transition: all .2s;
 }
-.qty-btn:hover { border-color: #c97d4e; color: #c97d4e; }
+.qty-btn:hover { border-color: #a2501f; color: #a2501f; }
 .qty-value {
   font-size: 15px;
   font-weight: 600;
@@ -96,13 +96,13 @@
   -webkit-appearance: none;
   margin: 0;
 }
-.qty-value:hover { background: #fdf0e8; border-color: #e0d0c4; }
+.qty-value:hover { background: #fbeadf; border-color: #e0d0c4; }
 .qty-value:focus {
   outline: none;
-  background: #fdf0e8;
-  border-color: #c97d4e;
+  background: #fbeadf;
+  border-color: #a2501f;
 }
-.item-total { font-size: 16px; font-weight: 700; color: #c97d4e; min-width: 70px; text-align: right; }
+.item-total { font-size: 16px; font-weight: 700; color: #a2501f; min-width: 70px; text-align: right; }
 .btn-remove {
   background: transparent;
   border: none;
@@ -154,22 +154,22 @@
 }
 .fulfillment-option strong { font-size: 13px; color: #2c1810; }
 .fulfillment-option span { font-size: 12px; color: #8a7566; line-height: 1.4; }
-.fulfillment-option:hover { border-color: #c97d4e; }
+.fulfillment-option:hover { border-color: #a2501f; }
 .fulfillment-option.selected {
-  border-color: #c97d4e;
-  background: #fdf0e8;
+  border-color: #a2501f;
+  background: #fbeadf;
 }
-.fulfillment-option.selected strong { color: #c97d4e; }
+.fulfillment-option.selected strong { color: #a2501f; }
 
 .fulfillment-option .split-breakdown {
   margin-top: 2px;
   font-weight: 700;
-  color: #c97d4e;
+  color: #a2501f;
 }
 
 .notice-footnote {
   font-size: 11.5px;
-  color: #aaa;
+  color: #6b5547;
   line-height: 1.5;
 }
 
@@ -203,19 +203,19 @@
   color: #666;
   margin-bottom: 12px;
 }
-.delivery-buyer { color: #c97d4e; font-weight: 600; }
+.delivery-buyer { color: #a2501f; font-weight: 600; }
 .shipping-note {
   display: flex; align-items: flex-start; gap: 8px;
   font-size: 12px; color: #8b6a52; line-height: 1.5;
-  background: #fdf0e8; border-radius: 10px;
+  background: #fbeadf; border-radius: 10px;
   padding: 10px 12px; margin-bottom: 12px;
 }
-.shipping-note i { color: #c97d4e; margin-top: 2px; }
+.shipping-note i { color: #a2501f; margin-top: 2px; }
 .summary-divider { height: 1px; background: #f0e8e0; margin: 16px 0; }
 .summary-total { font-size: 17px; font-weight: 700; color: #2c1810; }
 .btn-checkout {
   width: 100%;
-  background: #c97d4e;
+  background: #a2501f;
   color: #fff;
   border: none;
   padding: 14px;
@@ -228,7 +228,7 @@
   margin-top: 20px;
   margin-bottom: 10px;
 }
-.btn-checkout:hover { background: #b56a3a; }
+.btn-checkout:hover { background: #843f15; }
 .btn-checkout:disabled {
   background: #e0d0c4;
   cursor: not-allowed;
@@ -246,21 +246,21 @@
   font-family: 'Lato', sans-serif;
   transition: all .2s;
 }
-.btn-continue:hover { border-color: #c97d4e; color: #c97d4e; }
+.btn-continue:hover { border-color: #a2501f; color: #a2501f; }
 
 .btn-primary {
-  background: #c97d4e; color: #fff; border: none;
+  background: #a2501f; color: #fff; border: none;
   padding: 12px 28px; border-radius: 12px; font-size: 14px;
   font-weight: 600; cursor: pointer; font-family: 'Lato', sans-serif;
   transition: background .2s;
 }
-.btn-primary:hover { background: #b56a3a; }
+.btn-primary:hover { background: #843f15; }
 
 .loading { display: flex; justify-content: center; padding: 80px; }
 .spinner {
   width: 40px; height: 40px;
   border: 3px solid #f0e8e0;
-  border-top-color: #c97d4e;
+  border-top-color: #a2501f;
   border-radius: 50%;
   animation: spin .8s linear infinite;
 }
@@ -278,7 +278,7 @@
   gap: 8px;
   background: none;
   border: 1px solid #f0e8e0;
-  color: #888;
+  color: #6b5547;
   padding: 8px 16px;
   border-radius: 20px;
   font-size: 13px;
@@ -288,8 +288,8 @@
   white-space: nowrap;
 }
 .btn-back:hover {
-  border-color: #c97d4e;
-  color: #c97d4e;
+  border-color: #a2501f;
+  color: #a2501f;
 }
 
 /* cart */
@@ -304,3 +304,38 @@
   align-items: baseline;
   gap: 12px;
 }
+
+.item-link { color: inherit; text-decoration: none; }
+.item-link:hover { text-decoration: underline; }
+.item-variant { display: block; font-size: 13px; color: #5e4639; margin-bottom: 4px; }
+.qty-btn, .btn-remove { min-width: 44px; min-height: 44px; }
+.btn-checkout { min-height: 48px; background: #a2501f; }
+.guest-note { margin-top: 16px; padding: 14px; background: #fbeadf; border-radius: 10px; font-size: 14px; color: #2c1810; }
+.guest-note p { margin: 6px 0 12px; line-height: 1.5; }
+.guest-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.guest-btn { flex: 1 1 120px; text-align: center; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 10px; background: #a2501f; color: #fff; font-weight: 700; text-decoration: none; }
+.guest-btn-ghost { background: #fff; color: #8f4318; border: 1.5px solid #a2501f; }
+
+/* ── Мобилен изглед: снимка и име горе, количество и цена отдолу ── */
+.cart-content > * { min-width: 0; }
+.item-name { overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .cart-content { grid-template-columns: minmax(0, 1fr); }
+  .cart-header { flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .cart-header-right { flex-wrap: wrap; gap: 4px 12px; }
+  .cart-item-row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "img info remove"
+      "qty qty total";
+    gap: 12px;
+    align-items: start;
+  }
+  .item-img { grid-area: img; width: 72px; height: 72px; }
+  .item-info { grid-area: info; min-width: 0; }
+  .btn-remove { grid-area: remove; justify-self: end; }
+  .item-qty { grid-area: qty; justify-self: start; align-items: center; }
+  .item-total { grid-area: total; align-self: center; min-width: 0; }
+}
+.btn-remove { color: #5e4639; }

@@ -12,7 +12,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(
       routes,
-      withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
       // Лениво зареденото се дърпа във фонов режим след първоначалното зареждане, така че
       // следващите навигации да са мигновени, вместо да чакат мрежата.
       withPreloading(PreloadAllModules),

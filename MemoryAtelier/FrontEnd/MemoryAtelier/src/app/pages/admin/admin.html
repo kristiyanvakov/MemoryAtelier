@@ -956,6 +956,17 @@
             [placeholder]="i18n.t('admin.modal.descEnPlaceholder')"></textarea>
         </div>
 
+        <fieldset class="form-group variant-fields">
+          <legend>{{ i18n.pick('Вариант (по избор)', 'Variant (optional)') }}</legend>
+          <p class="variant-hint">{{ i18n.pick('Продукти с еднаква „Група“ се показват като един артикул с избор между вариантите. Пример: група „коледен-венец“, етикет „Червена кашпа“.', 'Products with the same group show as one item with a variant picker. Example: group "wreath", label "Red pot".') }}</p>
+          <label for="productVariantGroup">{{ i18n.pick('Група', 'Group') }}</label>
+          <input id="productVariantGroup" class="input" type="text" [ngModel]="form.variantGroup" (ngModelChange)="form.variantGroup = $event" />
+          <label for="productVariantLabel">{{ i18n.pick('Етикет (БГ)', 'Label (BG)') }}</label>
+          <input id="productVariantLabel" class="input" type="text" [ngModel]="form.variantLabel" (ngModelChange)="form.variantLabel = $event" />
+          <label for="productVariantLabelEn">{{ i18n.pick('Етикет (EN)', 'Label (EN)') }}</label>
+          <input id="productVariantLabelEn" class="input" type="text" [ngModel]="form.variantLabelEn" (ngModelChange)="form.variantLabelEn = $event" />
+        </fieldset>
+
         <div class="form-group">
           <label>{{ i18n.t('admin.modal.photosLabel') }}</label>
           <div class="upload-zone" (click)="fileInput.click()">

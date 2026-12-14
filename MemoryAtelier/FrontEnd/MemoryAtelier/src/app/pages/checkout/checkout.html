@@ -197,10 +197,10 @@
               @for (item of cartItems(); track item.id) {
                 <div class="order-item">
                   <div class="order-item-img">
-                    <img [src]="item.imageUrl || 'https://placehold.co/56x56'" [alt]="item.productName" />
+                    <img [src]="item.imageUrl || 'https://placehold.co/56x56'" alt="" />
                   </div>
                   <div class="order-item-info">
-                    <div class="order-item-name">{{ item.productName }}</div>
+                    <div class="order-item-name">{{ itemLabel(item) }}</div>
                     <div class="order-item-qty">{{ i18n.t('checkout.qty') }}: {{ item.quantity }}</div>
                   </div>
                   <div class="order-item-price">€{{ item.total.toFixed(2) }}</div>

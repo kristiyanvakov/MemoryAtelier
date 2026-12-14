@@ -23,7 +23,7 @@
   font-size: 2rem;
   font-weight: 700;
   margin: 0;
-  color: #c97d4e;
+  color: #a2501f;
 }
 
 .links-sub {
@@ -62,7 +62,7 @@
 }
 
 .links-link--primary {
-  background: #c97d4e;
+  background: #a2501f;
   color: #fff;
-  border-color: #c97d4e;
+  border-color: #a2501f;
 }

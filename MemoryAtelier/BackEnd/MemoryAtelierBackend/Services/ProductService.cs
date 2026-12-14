@@ -68,6 +68,9 @@ public class ProductService(AppDbContext db, IOutputCacheStore cache)
             Description = dto.Description,
             DescriptionEn = dto.DescriptionEn,
             Stock = dto.Stock,
+            VariantGroup = Clean(dto.VariantGroup),
+            VariantLabel = Clean(dto.VariantLabel),
+            VariantLabelEn = Clean(dto.VariantLabelEn),
             CreatedAt = DateTime.UtcNow
         };
 
@@ -104,6 +107,9 @@ public class ProductService(AppDbContext db, IOutputCacheStore cache)
         product.Description = dto.Description;
         product.DescriptionEn = dto.DescriptionEn;
         product.Stock = dto.Stock;
+        product.VariantGroup = Clean(dto.VariantGroup);
+        product.VariantLabel = Clean(dto.VariantLabel);
+        product.VariantLabelEn = Clean(dto.VariantLabelEn);
 
         var categories = await db.Categories.Where(c => dto.CategoryIds.Contains(c.Id)).ToListAsync();
         product.Categories.Clear();
@@ -254,6 +260,9 @@ public class ProductService(AppDbContext db, IOutputCacheStore cache)
             .ToList(),
         p.Price, p.Description, p.DescriptionEn,
         p.Images.OrderBy(i => i.Order).Select(i => new ProductImageDto(i.Id, i.ImageUrl, i.Order)).ToList(),
-        p.Stock, p.CreatedAt, p.IsHidden
+        p.Stock, p.CreatedAt, p.IsHidden,
+        p.VariantGroup, p.VariantLabel, p.VariantLabelEn
     );
+
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

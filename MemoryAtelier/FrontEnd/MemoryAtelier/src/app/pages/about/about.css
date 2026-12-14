@@ -1,0 +1,10 @@
+.about { max-width: 720px; margin: 0 auto; padding: 48px 20px 72px; color: #2c1810; font-family: 'Lato', sans-serif; }
+.about h1 { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0 0 24px; }
+.about-quote { margin: 0 0 32px; padding: 24px 28px; background: #fff; border-left: 4px solid #a2501f; border-radius: 0 12px 12px 0; }
+.about-quote blockquote { margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.25rem; line-height: 1.6; }
+.about-quote figcaption { margin-top: 12px; color: #5e4639; }
+.about p { line-height: 1.7; font-size: 1.05rem; margin: 0 0 16px; }
+.about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 28px; }
+.about-btn { background: #a2501f; color: #fff; text-decoration: none; font-weight: 700; padding: 13px 24px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 10px; }
+.about-btn:hover { background: #843f15; }
+.about-link { color: #8f4318; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }

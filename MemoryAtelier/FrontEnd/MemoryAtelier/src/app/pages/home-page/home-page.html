@@ -1,261 +1,69 @@
 <div class="home">
-  <section class="hero">
-    <div class="hero-bg">
-      @for (img of heroImages(); track img; let i = $index) {
-        <div class="hero-slide" [class.active]="i === heroIndex()">
-          @if (isHeroSlideLoaded(i)) {
-            <img
-              [src]="img"
-              alt=""
-              [attr.fetchpriority]="i === 0 ? 'high' : null"
-              [loading]="i === 0 ? 'eager' : 'lazy'"
-              decoding="async" />
-          }
-        </div>
-      }
-      <div class="hero-overlay"></div>
-    </div>
 
-    @if (heroImages().length > 1) {
-      <button class="hero-nav hero-nav-prev" (click)="changeHeroImage(-1)" [attr.aria-label]="i18n.t('home.hero.prev')">‹</button>
-      <button class="hero-nav hero-nav-next" (click)="changeHeroImage(1)" [attr.aria-label]="i18n.t('home.hero.next')">›</button>
-      <div class="hero-dots">
-        @for (img of heroImages(); track img; let i = $index) {
-          <span class="hero-dot" [class.active]="i === heroIndex()" (click)="heroIndex.set(i)"></span>
-        }
-      </div>
-    }
-
-    <div class="hero-content">
-      <div class="hero-badge">{{ i18n.t('home.hero.badge') }}</div>
-      <h1 class="hero-title">Memory Atelier</h1>
+  <!-- HERO: една статична снимка на реален продукт, едно основно действие -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h1 id="hero-title" class="hero-title">{{ i18n.t('home.hero.title') }}</h1>
       <p class="hero-sub">{{ i18n.t('home.hero.sub') }}</p>
-
-      @if (rootCategories().length) {
-        <div class="hero-quick-links">
-          @for (root of rootCategories(); track root.id) {
-            <button type="button" class="hero-chip" (click)="goToCategory(root.id)">
-              {{ i18n.pick(root.name, root.nameEn) }}
-            </button>
-          }
-        </div>
-      }
+      <a class="hero-cta" routerLink="/shop">{{ i18n.t('home.hero.cta') }}</a>
     </div>
-
-    <button type="button" class="hero-scroll-cue" (click)="scrollToSections()" [attr.aria-label]="i18n.t('home.scrollCue')">
-      <span class="scroll-cue-arrow">⌄</span>
-    </button>
+    <div class="hero-media">
+      <img
+        src="hero-home.webp"
+        width="1200" height="900"
+        [alt]="i18n.t('home.hero.alt')"
+        fetchpriority="high"
+        decoding="async" />
+    </div>
   </section>
 
-  <ng-template #productCard let-product>
-    <div class="product-card" (click)="goToProduct(product)">
-      <div class="product-img-wrap">
-        <img
-          [src]="(product.images[0]?.imageUrl | thumbUrl) || 'https://placehold.co/290x240'"
-          [alt]="i18n.pick(product.name, product.nameEn)"
-          loading="lazy"
-          decoding="async"
-          (error)="onThumbError($event, product.images[0]?.imageUrl || 'https://placehold.co/290x240')"
-          class="product-img" />
-        @if (isNew(product)) {
-          <span class="product-new-badge">{{ i18n.t('home.newBadge') }}</span>
-        }
-        @if (authService.isLoggedIn()) {
-          <button
-            class="btn-fav"
-            [class.active]="isFavourite(product.id)"
-            (click)="toggleFavourite(product, $event)"
-            [title]="i18n.t('home.addToFav')">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-              [attr.fill]="isFavourite(product.id) ? '#c97d4e' : 'none'"
-              stroke="#c97d4e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-            </svg>
-          </button>
-        }
+  <!-- КАТЕГОРИИ -->
+  <section class="block" aria-labelledby="cats-title">
+    <h2 id="cats-title" class="block-title">{{ i18n.t('home.categoriesTitle') }}</h2>
+    <ul class="cat-grid">
+      @for (tile of tiles(); track tile.cat.id) {
+        <li>
+          <a class="cat-tile" [routerLink]="['/shop']" [queryParams]="{ category: tile.cat.id }">
+            <span class="cat-img">
+              @if (tile.image) { <img [src]="tile.image | thumbUrl" alt="" loading="lazy" decoding="async" width="320" height="320" /> }
+            </span>
+            <span class="cat-name">{{ catName(tile.cat) }}</span>
+            @if (tile.count) { <span class="cat-count">{{ tile.count }} {{ i18n.t('common.products') }}</span> }
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- СЕЗОННА КОЛЕКЦИЯ / ПОДБРАНИ -->
+  <section class="block" aria-labelledby="feat-title">
+    <div class="block-head">
+      <div>
+        <div class="block-kicker">{{ featured().season ? i18n.t('home.seasonKicker') : i18n.t('home.newKicker') }}</div>
+        <h2 id="feat-title" class="block-title">{{ featured().season ? featured().season!.label : i18n.t('home.newTitle') }}</h2>
       </div>
-      <div class="product-info">
-        <h3 class="product-name">{{ i18n.pick(product.name, product.nameEn) }}</h3>
-        <p class="product-desc" [title]="i18n.pick(product.description, product.descriptionEn)">{{ i18n.pick(product.description, product.descriptionEn) }}</p>
-        <div class="product-footer">
-          <span class="product-price">€{{ product.price.toFixed(2) }}</span>
-          @if (authService.isLoggedIn()) {
-            <button
-              class="btn-cart"
-              [class.added]="addedToCart().has(product.id)"
-              (click)="addToCart(product, $event)">
-              {{ addedToCart().has(product.id) ? i18n.t('home.added') : i18n.t('home.addToCart') }}
-            </button>
-          } @else {
-            <button class="btn-cart" (click)="addToCart(product, $event)">{{ i18n.t('home.addToCart') }}</button>
-          }
-        </div>
-      </div>
+      @if (featured().season) {
+        <a class="block-link" [routerLink]="['/shop']" [queryParams]="{ occasion: featured().season!.id }">
+          {{ i18n.t('home.seeAll') }} ({{ featured().total }})
+        </a>
+      } @else {
+        <a class="block-link" routerLink="/shop">{{ i18n.t('home.seeAll') }}</a>
+      }
     </div>
-  </ng-template>
 
-  @if (loading()) {
-    <div class="loading"><div class="spinner"></div></div>
-  } @else {
-
-    @if (isSearching()) {
-      <!-- SEARCH RESULTS -->
-      <div class="category-hero">
-        <div class="category-breadcrumb">
-          <a routerLink="/home">{{ i18n.t('pd.breadcrumbHome') }}</a>
-          <span class="crumb-sep">/</span>
-          <span class="crumb-current">{{ i18n.t('home.searchResultsFor') }} "{{ searchQuery() }}"</span>
-        </div>
-        <h1 class="category-title">{{ i18n.t('home.searchResultsFor') }} "{{ searchQuery() }}"</h1>
+    @if (catalog.loading()) {
+      <div class="skeleton-grid" aria-hidden="true">
+        @for (n of [1,2,3,4]; track n) { <div class="skeleton"></div> }
       </div>
-
-      <div class="sections">
-        <div class="category-content-head">
-          <span class="results-count">{{ searchResults().length }} {{ i18n.t('common.products') }}</span>
-        </div>
-
-        @if (searchResults().length > 0) {
-          <div class="product-grid">
-            @for (product of searchResults(); track product.id) {
-              <ng-container *ngTemplateOutlet="productCard; context: { $implicit: product }"></ng-container>
-            }
-          </div>
-        } @else {
-          <p class="empty-section">{{ i18n.t('home.noSearchResults') }}</p>
-        }
-      </div>
-    } @else if (isFiltered() && selectedRootCategory(); as root) {
-      <!-- SELECTED SECTION: breadcrumb + title + странично меню + плосък списък (всеки продукт по веднъж) -->
-      <div class="category-hero">
-        <div class="category-breadcrumb">
-          <a routerLink="/home">{{ i18n.t('pd.breadcrumbHome') }}</a>
-          @for (crumb of selectedCategoryPath(); track crumb.id; let last = $last) {
-            <span class="crumb-sep">/</span>
-            @if (last) {
-              <span class="crumb-current">{{ i18n.pick(crumb.name, crumb.nameEn) }}</span>
-            } @else {
-              <a class="crumb-link" (click)="goToCategory(crumb.id)">{{ i18n.pick(crumb.name, crumb.nameEn) }}</a>
-            }
-          }
-        </div>
-        @if (selectedCategoryPath(); as path) {
-          <h1 class="category-title">{{ i18n.pick(path[path.length - 1].name, path[path.length - 1].nameEn) }}</h1>
-          @if (i18n.pick(path[path.length - 1].description ?? '', path[path.length - 1].descriptionEn); as categoryDesc) {
-            <p class="category-description">{{ categoryDesc }}</p>
-          }
-        }
-      </div>
-
-      <div class="category-layout">
-        <button class="sidebar-toggle" type="button" (click)="sidebarOpen.set(!sidebarOpen())">
-          <span>{{ i18n.t('home.filters') }}</span>
-          <span class="sidebar-toggle-arrow" [class.open]="sidebarOpen()">▾</span>
-        </button>
-
-        <aside class="category-sidebar" [class.open]="sidebarOpen()">
-          <nav class="sidebar-nav">
-            <a class="sidebar-link sidebar-link-root" [class.active]="selectedCategory() === root.id" (click)="goToCategory(root.id)">
-              {{ i18n.pick(root.name, root.nameEn) }}
-            </a>
-
-            @for (child of root.children; track child.id) {
-              <a class="sidebar-link" [class.active]="selectedCategory() === child.id" (click)="goToCategory(child.id)">
-                {{ i18n.pick(child.name, child.nameEn) }}
-              </a>
-
-              @if (child.children.length) {
-                <div class="sidebar-sub">
-                  @for (grandchild of child.children; track grandchild.id) {
-                    <a class="sidebar-link sidebar-link-sub" [class.active]="selectedCategory() === grandchild.id" (click)="goToCategory(grandchild.id)">
-                      {{ i18n.pick(grandchild.name, grandchild.nameEn) }}
-                    </a>
-                  }
-                </div>
-              }
-            }
-          </nav>
-        </aside>
-
-        <div class="category-content">
-          <div class="category-content-head">
-            <span class="results-count">{{ filteredProducts().length }} {{ i18n.t('common.products') }}</span>
-          </div>
-
-          @if (filteredProducts().length > 0) {
-            <div class="product-grid">
-              @for (product of filteredProducts(); track product.id) {
-                <ng-container *ngTemplateOutlet="productCard; context: { $implicit: product }"></ng-container>
-              }
-            </div>
-          } @else {
-            <p class="empty-section">{{ i18n.t('home.noProductsInSection') }}</p>
-          }
-        </div>
-      </div>
+    } @else if (catalog.failed()) {
+      <p class="notice">{{ i18n.t('shop.loadError') }} <button type="button" class="link-btn" (click)="catalog.load(true)">{{ i18n.t('shop.retry') }}</button></p>
     } @else {
-      <!-- ВСИЧКИ ПРОДУКТИ: изглед по подразбиране, групиран по категория -->
-      <div class="sections">
-        @for (group of filteredGrouped(); track group.category; let last = $last) {
-          <section class="category-section">
-            <div class="section-header">
-              <div class="section-heading">
-                <span class="section-kicker">{{ i18n.t('home.collectionKicker') }}</span>
-                <h2 class="section-title">{{ groupLabel(group) }}</h2>
-              </div>
-              <span class="section-count">{{ group.items.length }} {{ i18n.t('common.products') }}</span>
-            </div>
-
-            <div class="product-grid">
-              @for (product of group.items; track product.id) {
-                <ng-container *ngTemplateOutlet="productCard; context: { $implicit: product }"></ng-container>
-              }
-            </div>
-          </section>
-
-          @if (!last) {
-            <div class="section-divider"><span class="section-divider-mark">✿</span></div>
-          }
+      <div class="product-grid">
+        @for (item of featured().items; track item.product.id; let i = $index) {
+          <app-product-card [item]="item" [typeLabel]="typeLabel(item.product)" />
         }
       </div>
     }
-
-    <!-- HORIZONTAL SLIDER — само когато е избрана категория -->
-    @if (selectedCategory() !== 'All' && otherProducts().length > 0) {
-      <section class="slider-section">
-        <div class="slider-header">
-          <h2 class="slider-title">{{ i18n.t('home.sliderTitle') }}</h2>
-          <div class="slider-arrows">
-            <button class="slider-arrow" (click)="scrollSlider(-1)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button class="slider-arrow" (click)="scrollSlider(1)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="slider-track">
-          @for (product of otherProducts(); track product.id) {
-            <div class="slider-card" (click)="goToProduct(product)">
-              <div class="slider-img-wrap">
-                <img
-                  [src]="(product.images[0]?.imageUrl | thumbUrl) || 'https://placehold.co/220x180'"
-                  [alt]="i18n.pick(product.name, product.nameEn)"
-                  loading="lazy"
-                  decoding="async"
-                  (error)="onThumbError($event, product.images[0]?.imageUrl || 'https://placehold.co/220x180')"
-                  class="slider-img" />
-              </div>
-              <div class="slider-info">
-                <div class="slider-name">{{ i18n.pick(product.name, product.nameEn) }}</div>
-                <div class="slider-price">€{{ product.price.toFixed(2) }}</div>
-              </div>
-            </div>
-          }
-        </div>
-      </section>
-    }
-
-  }
+  </section>
 
 </div>

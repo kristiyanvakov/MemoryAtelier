@@ -7,6 +7,7 @@ import { CartService } from '../../services/cartService/cartService';
 import { AuthService } from '../../services/auth/auth';
 import { CartItem } from '../../services/auth/auth-types';
 import { I18nService } from '../../services/i18n/i18n';
+import { shortName } from '../../shared/shop-utils';
 import { SeoService } from '../../services/seo/seo';
 import { environment } from '../../../environments/environment';
 
@@ -154,7 +155,7 @@ export class Checkout implements OnInit {
         this.orderId.set(res.id);
         this.orderPlaced.set(true);
         this.submitting.set(false);
-        this.cartService.cartCount.set(0);
+        this.cartService.clearAfterOrder();
       },
       error: () => this.submitting.set(false)
     });
@@ -162,4 +163,10 @@ export class Checkout implements OnInit {
 
   goHome() { this.router.navigate(['/home']); }
   goCart() { this.router.navigate(['/cart']); }
+
+  itemLabel(item: CartItem): string {
+    const name = shortName(this.i18n.pick(item.productName, item.productNameEn ?? null), this.i18n.lang());
+    const variant = this.i18n.pick(item.variantLabel ?? '', item.variantLabelEn ?? null);
+    return variant ? `${name} (${variant})` : name;
+  }
 }

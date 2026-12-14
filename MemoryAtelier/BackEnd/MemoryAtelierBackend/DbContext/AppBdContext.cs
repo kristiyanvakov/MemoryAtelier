@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MemoryAtelierBackend.Models;
 
 namespace MemoryAtelierBackend.Data;
@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<HeroImage> HeroImages => Set<HeroImage>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+    public DbSet<EmailVerificationCode> EmailVerificationCodes => Set<EmailVerificationCode>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -99,6 +100,9 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<PasswordResetToken>()
             .HasIndex(t => t.Token)
             .IsUnique();
+
+        modelBuilder.Entity<EmailVerificationCode>()
+            .HasIndex(c => new { c.Email, c.Purpose, c.CreatedAt });
     }
 
 }

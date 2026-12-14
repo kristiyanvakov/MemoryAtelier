@@ -1,6 +1,6 @@
 .footer {
   font-family: 'Lato', sans-serif;
-  text-align: center; padding: 32px; color: #bbb; font-size: 13px;
+  text-align: center; padding: 32px; color: #6b5547; font-size: 13px;
   border-top: 1px solid #f0e8e0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
 }
@@ -9,12 +9,12 @@
 .footer-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 20px; }
 .footer-links a,
 .footer-link-btn {
-  color: #aaa; text-decoration: none; transition: color .15s;
+  color: #6b5547; text-decoration: none; transition: color .15s;
   background: none; border: none; padding: 0; cursor: pointer;
   font: inherit;
 }
 .footer-links a:hover,
-.footer-link-btn:hover { color: #c97d4e; }
+.footer-link-btn:hover { color: #a2501f; }
 
 .footer-social { display: flex; align-items: center; gap: 14px; }
 .footer-social a {
@@ -31,8 +31,8 @@
   transition: all .2s;
 }
 .footer-social a:hover {
-  background: #c97d4e;
-  border-color: #c97d4e;
+  background: #a2501f;
+  border-color: #a2501f;
   color: #fff;
   transform: translateY(-2px);
 }

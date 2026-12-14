@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthResponse, ChangePasswordRequest, LoginRequest, RegisterRequest, ResetPasswordRequest, UpdateProfileRequest, UserProfile } from './auth-types';
+import { AuthResponse, ChangePasswordRequest, LoginCodeRequired, LoginRequest, RegisterRequest, ResetPasswordRequest, UpdateProfileRequest, UserProfile } from './auth-types';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -31,9 +31,19 @@ export class AuthService {
   constructor(private http: HttpClient, private router: Router) {}
 
   login(dto: LoginRequest) {
-    return this.http.post<AuthResponse>(`${this.API}/login`, dto).pipe(
-      tap(res => this.saveSession(res))
+    return this.http.post<AuthResponse | LoginCodeRequired>(`${this.API}/login`, dto).pipe(
+      tap(res => { if ('token' in res) this.saveSession(res); })
     );
+  }
+
+  /** Step 1 of sign-up: email a 6-digit code. */
+  sendSignupCode(email: string) {
+    return this.http.post<void>(`${this.API}/signup/send-code`, { email });
+  }
+
+  /** Step 2 of sign-up: exchange the code for a short-lived proof that the email is verified. */
+  verifySignupCode(email: string, code: string) {
+    return this.http.post<{ verificationToken: string }>(`${this.API}/signup/verify-code`, { email, code });
   }
 
   register(dto: RegisterRequest) {

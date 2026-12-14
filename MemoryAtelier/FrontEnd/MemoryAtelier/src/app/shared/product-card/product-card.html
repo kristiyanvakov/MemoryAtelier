@@ -1,0 +1,42 @@
+<article class="pc" [class.sold-out]="soldOut()">
+  <a class="pc-media" [routerLink]="link()" tabindex="-1" aria-hidden="true">
+    @if (image()) {
+      <img
+        [src]="image() | thumbUrl"
+        alt=""
+        [attr.loading]="eager() ? 'eager' : 'lazy'"
+        decoding="async"
+        width="320" height="320"
+        (error)="onThumbError($event)" />
+    }
+    @if (soldOut()) {
+      <span class="pc-badge pc-badge-muted">{{ i18n.t('card.soldOut') }}</span>
+    } @else if (isNew()) {
+      <span class="pc-badge">{{ i18n.t('home.newBadge') }}</span>
+    }
+  </a>
+
+  <div class="pc-body">
+    @if (typeLabel()) { <div class="pc-type">{{ typeLabel() }}</div> }
+    <h3 class="pc-name"><a [routerLink]="link()">{{ name() }}</a></h3>
+    @if (detail()) { <div class="pc-detail" [class.pc-detail-alert]="!hasVariants()">{{ detail() }}</div> }
+
+    <div class="pc-foot">
+      <span class="pc-price">{{ price() }}</span>
+      @if (hasVariants()) {
+        <a class="pc-btn pc-btn-ghost" [routerLink]="link()">{{ i18n.t('card.choose') }}</a>
+      } @else if (soldOut()) {
+        <button type="button" class="pc-btn" disabled>{{ i18n.t('card.soldOut') }}</button>
+      } @else {
+        <button
+          type="button"
+          class="pc-btn"
+          [class.pc-btn-done]="justAdded()"
+          [attr.aria-label]="i18n.t('card.add') + ': ' + name()"
+          (click)="add()">
+          {{ justAdded() ? '✓ ' + i18n.t('card.addedShort') : i18n.t('card.add') }}
+        </button>
+      }
+    </div>
+  </div>
+</article>

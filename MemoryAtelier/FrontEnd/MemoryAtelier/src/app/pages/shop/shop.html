@@ -1,0 +1,126 @@
+<div class="shop">
+
+  <!-- Заглавие, брой, търсене: страницата започва от резултатите, без банер -->
+  <header class="shop-head">
+    @if (categoryPath().length && !q()) {
+      <nav class="crumbs" [attr.aria-label]="i18n.t('shop.breadcrumb')">
+        <a routerLink="/">{{ i18n.t('pd.breadcrumbHome') }}</a>
+        @for (c of categoryPath(); track c.id; let last = $last) {
+          <span aria-hidden="true">/</span>
+          @if (last) { <span aria-current="page">{{ catName(c) }}</span> }
+          @else { <a [routerLink]="['/shop']" [queryParams]="{ category: c.id }">{{ catName(c) }}</a> }
+        }
+      </nav>
+    }
+    <h1 class="shop-title">{{ title() }}</h1>
+    @if (categoryDescription()) { <p class="shop-desc">{{ categoryDescription() }}</p> }
+
+    <form class="shop-search" role="search" (submit)="$event.preventDefault(); submitSearch(searchBox.value)">
+      <label class="sr-only" for="shop-q">{{ i18n.t('nav.search') }}</label>
+      <input #searchBox #searchInput id="shop-q" type="search" name="q" autocomplete="off"
+             [value]="q()" [placeholder]="i18n.t('nav.searchPlaceholder')" />
+      <button type="submit" class="shop-search-btn">{{ i18n.t('nav.search') }}</button>
+    </form>
+  </header>
+
+  <div class="shop-bar">
+    <p class="shop-count" role="status" aria-live="polite">
+      @if (catalog.loading()) { {{ i18n.t('shop.loading') }} }
+      @else { <strong>{{ items().length }}</strong> {{ i18n.t('common.products') }} }
+    </p>
+    <button type="button" class="filters-toggle" [attr.aria-expanded]="filtersOpen()" aria-controls="filters-panel"
+            (click)="filtersOpen.set(!filtersOpen())">
+      {{ i18n.t('shop.filtersAndSort') }}@if (activeCount()) { ({{ activeCount() }}) }
+      <span aria-hidden="true">{{ filtersOpen() ? '▴' : '▾' }}</span>
+    </button>
+  </div>
+
+  <div id="filters-panel" class="filters" [class.open]="filtersOpen()">
+    <div class="field">
+      <label for="f-type">{{ i18n.t('shop.type') }}</label>
+      <select id="f-type" (change)="onSelect('type', $event)">
+        <option value="" [selected]="!selType()">{{ i18n.t('shop.all') }}</option>
+        @for (o of typeOptions(); track o.id) {
+          <option [value]="o.id" [selected]="selType() === o.id">{{ o.label }} ({{ o.count }})</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-occ">{{ i18n.t('shop.occasion') }}</label>
+      <select id="f-occ" (change)="onSelect('occasion', $event)">
+        <option value="" [selected]="!selOccasion()">{{ i18n.t('shop.all') }}</option>
+        @for (o of occasionOptions(); track o.id) {
+          <option [value]="o.id" [selected]="selOccasion() === o.id">{{ o.label }} ({{ o.count }})</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-price">{{ i18n.t('shop.price') }}</label>
+      <select id="f-price" (change)="onSelect('price', $event)">
+        <option value="" [selected]="!selPrice()">{{ i18n.t('shop.anyPrice') }}</option>
+        @for (b of priceOptions(); track b.id) {
+          <option [value]="b.id" [selected]="selPrice() === b.id">{{ priceLabel(b.id) }} ({{ b.count }})</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-sort">{{ i18n.t('shop.sortBy') }}</label>
+      <select id="f-sort" (change)="onSelect('sort', $event)">
+        @for (s of sorts; track s) {
+          <option [value]="s" [selected]="sort() === s">{{ sortLabel(s) }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (activeFilters().length) {
+    <div class="chips" role="group" [attr.aria-label]="i18n.t('shop.activeFilters')">
+      @for (f of activeFilters(); track f.key) {
+        <button type="button" class="chip" (click)="removeFilter(f.key)"
+                [attr.aria-label]="i18n.t('shop.removeFilter') + ': ' + f.label">
+          {{ f.label }} <span aria-hidden="true">✕</span>
+        </button>
+      }
+      @if (hasRefinements()) {
+        <button type="button" class="chip-clear" (click)="clearFilters()">{{ i18n.t('shop.clearFilters') }}</button>
+      }
+    </div>
+  }
+
+  <!-- Резултати -->
+  @if (catalog.loading()) {
+    <div class="grid skeleton-grid" aria-hidden="true">
+      @for (n of [1,2,3,4,5,6,7,8]; track n) { <div class="skeleton"></div> }
+    </div>
+  } @else if (catalog.failed()) {
+    <p class="empty">{{ i18n.t('shop.loadError') }} <button type="button" class="link-btn" (click)="catalog.load(true)">{{ i18n.t('shop.retry') }}</button></p>
+  } @else if (items().length) {
+    <div class="grid">
+      @for (item of items(); track item.product.id; let i = $index) {
+        <app-product-card [item]="item" [typeLabel]="typeLabel(item.product)" [eager]="i < 4" />
+      }
+    </div>
+  } @else {
+    <section class="empty" aria-live="polite">
+      <h2 class="empty-title">
+        @if (q()) { {{ i18n.t('shop.noResultsFor') }} „{{ q() }}“ } @else { {{ i18n.t('shop.noResults') }} }
+      </h2>
+      <p>{{ i18n.t('shop.noResultsHint') }}</p>
+      <div class="empty-actions">
+        @if (hasRefinements()) {
+          <button type="button" class="btn-primary" (click)="clearFilters()">{{ i18n.t('shop.clearFilters') }}</button>
+        }
+        @if (q()) {
+          <button type="button" class="btn-secondary" (click)="focusSearch()">{{ i18n.t('shop.editSearch') }}</button>
+        }
+      </div>
+      <h3 class="empty-sub">{{ i18n.t('shop.browseCategories') }}</h3>
+      <ul class="empty-cats">
+        @for (c of rootCategories(); track c.id) {
+          <li><a [routerLink]="['/shop']" [queryParams]="{ category: c.id }">{{ catName(c) }}</a></li>
+        }
+        <li><a routerLink="/shop">{{ i18n.t('shop.allProducts') }}</a></li>
+      </ul>
+    </section>
+  }
+</div>

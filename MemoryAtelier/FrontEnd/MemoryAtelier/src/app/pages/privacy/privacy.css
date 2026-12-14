@@ -15,7 +15,7 @@
   gap: 8px;
   background: none;
   border: 1px solid #f0e8e0;
-  color: #888;
+  color: #6b5547;
   padding: 8px 16px;
   border-radius: 20px;
   font-size: 13px;
@@ -26,8 +26,8 @@
   margin-bottom: 24px;
 }
 .btn-back:hover {
-  border-color: #c97d4e;
-  color: #c97d4e;
+  border-color: #a2501f;
+  color: #a2501f;
 }
 
 .privacy-header { text-align: center; margin-bottom: 32px; }
@@ -37,7 +37,7 @@
   color: #2c1810;
   margin-bottom: 10px;
 }
-.privacy-updated { font-size: 13px; color: #aaa; }
+.privacy-updated { font-size: 13px; color: #6b5547; }
 
 .privacy-card {
   background: #fff;
@@ -79,7 +79,7 @@
 }
 
 .privacy-card a {
-  color: #c97d4e;
+  color: #a2501f;
   font-weight: 600;
   text-decoration: none;
 }
@@ -111,7 +111,7 @@
   padding: 0;
   font: inherit;
   font-weight: 600;
-  color: #c97d4e;
+  color: #a2501f;
   cursor: pointer;
   text-decoration: underline;
 }

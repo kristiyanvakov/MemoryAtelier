@@ -15,7 +15,7 @@
   gap: 8px;
   background: none;
   border: 1px solid #f0e8e0;
-  color: #888;
+  color: #6b5547;
   padding: 8px 16px;
   border-radius: 20px;
   font-size: 13px;
@@ -26,8 +26,8 @@
   margin-bottom: 24px;
 }
 .btn-back:hover {
-  border-color: #c97d4e;
-  color: #c97d4e;
+  border-color: #a2501f;
+  color: #a2501f;
 }
 
 .sitemap-header { text-align: center; margin-bottom: 40px; }
@@ -37,7 +37,7 @@
   color: #2c1810;
   margin-bottom: 10px;
 }
-.sitemap-sub { font-size: 15px; color: #888; }
+.sitemap-sub { font-size: 15px; color: #6b5547; }
 
 .sitemap-grid {
   display: grid;
@@ -70,5 +70,5 @@
   transition: color .15s;
 }
 
-.sitemap-group a:hover { color: #c97d4e; }
-.sitemap-group a i { font-size: 15px; color: #c97d4e; width: 18px; }
+.sitemap-group a:hover { color: #a2501f; }
+.sitemap-group a i { font-size: 15px; color: #a2501f; width: 18px; }

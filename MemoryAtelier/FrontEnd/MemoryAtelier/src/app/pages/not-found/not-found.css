@@ -16,7 +16,7 @@
   font-family: 'Playfair Display', serif;
   font-size: 150px;
   line-height: 1;
-  color: #c97d4e;
+  color: #a2501f;
   margin-bottom: 16px;
   display: flex;
   align-items: center;
@@ -38,10 +38,10 @@
   margin-bottom: 10px;
 }
 
-.nf-text { font-size: 15px; color: #888; margin-bottom: 28px; }
+.nf-text { font-size: 15px; color: #6b5547; margin-bottom: 28px; }
 
 .nf-btn {
-  background: #c97d4e;
+  background: #a2501f;
   color: #fff;
   text-decoration: none;
   padding: 12px 28px;

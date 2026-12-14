@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using MemoryAtelierBackend.Data;
 using MemoryAtelierBackend.DTOs;
@@ -17,7 +17,8 @@ public class CartService(AppDbContext db)
                 c.Id, c.ProductId, c.Product!.Name,
                 c.Product.Images.OrderBy(i => i.Order).Select(i => i.ImageUrl).FirstOrDefault(),
                 c.Product.Price, c.Quantity, c.Product.Price * c.Quantity,
-                c.Product.Stock, c.FulfillmentChoice
+                c.Product.Stock, c.FulfillmentChoice,
+                c.Product.NameEn, c.Product.VariantLabel, c.Product.VariantLabelEn
             )).ToListAsync();
     }
 
@@ -55,7 +56,8 @@ public class CartService(AppDbContext db)
         return new CartItemDto(existing.Id, existing.ProductId, existing.Product!.Name,
             existing.Product.Images.OrderBy(i => i.Order).Select(i => i.ImageUrl).FirstOrDefault(),
             existing.Product.Price, existing.Quantity, existing.Product.Price * existing.Quantity,
-            existing.Product.Stock, existing.FulfillmentChoice);
+            existing.Product.Stock, existing.FulfillmentChoice,
+            existing.Product.NameEn, existing.Product.VariantLabel, existing.Product.VariantLabelEn);
     }
 
     public async Task<bool> UpdateCartAsync(Guid userId, Guid cartItemId, UpdateCartDto dto)

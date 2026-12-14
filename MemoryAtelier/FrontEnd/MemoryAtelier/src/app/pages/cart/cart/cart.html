@@ -1,7 +1,7 @@
 <div class="cart-page">
   <div class="cart-header">
-    <button class="btn-back" (click)="goToHome()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    <button type="button" class="btn-back" (click)="goToHome()">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
       {{ i18n.t('common.backToShop') }}
     </button>
     <div class="cart-header-right">
@@ -28,24 +28,26 @@
     <div class="cart-items">
       <div *ngFor="let item of items()" class="cart-item">
         <div class="cart-item-row">
-          <img [src]="item.imageUrl || 'https://placehold.co/80x80'" [alt]="item.productName" class="item-img" />
+          <img [src]="item.imageUrl || 'https://placehold.co/80x80'" alt="" class="item-img" />
           <div class="item-info">
-            <h3 class="item-name">{{ item.productName }}</h3>
+            <h3 class="item-name"><a class="item-link" [routerLink]="['/product', item.productId]">{{ itemName(item) }}</a></h3>
+            @if (itemVariant(item)) { <span class="item-variant">{{ i18n.t('cart.variantLabel') }}: {{ itemVariant(item) }}</span> }
             <span class="item-price">€{{ item.price.toFixed(2) }}</span>
           </div>
           <div class="item-qty">
-            <button class="qty-btn" (click)="updateQuantity(item, item.quantity - 1)"><i class="bi bi-dash"></i></button>
+            <button type="button" class="qty-btn" [attr.aria-label]="i18n.t('cart.qtyDecrease')" (click)="updateQuantity(item, item.quantity - 1)"><i class="bi bi-dash" aria-hidden="true"></i></button>
             <input
               class="qty-value"
+              [attr.aria-label]="i18n.t('pd.quantityLabel') + ': ' + itemName(item)"
               type="number"
               inputmode="numeric"
               min="1"
               [value]="item.quantity"
               (change)="onQtyInputChange(item, $event)" />
-            <button class="qty-btn" (click)="updateQuantity(item, item.quantity + 1)"><i class="bi bi-plus"></i></button>
+            <button type="button" class="qty-btn" [attr.aria-label]="i18n.t('cart.qtyIncrease')" (click)="updateQuantity(item, item.quantity + 1)"><i class="bi bi-plus" aria-hidden="true"></i></button>
           </div>
           <span class="item-total">€{{ item.total.toFixed(2) }}</span>
-          <button class="btn-remove" (click)="remove(item)"><i class="bi bi-x-lg"></i></button>
+          <button type="button" class="btn-remove" [attr.aria-label]="i18n.t('cart.remove') + ': ' + itemName(item)" (click)="remove(item)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
         </div>
 
         <div *ngIf="exceedsStock(item)" class="cart-item-notice">
@@ -100,9 +102,17 @@
         <span>{{ i18n.t('cart.total') }}</span>
         <span>€{{ subtotal.toFixed(2) }}</span>
       </div>
-      <button class="btn-checkout" [disabled]="hasUnresolvedChoice()" (click)="proceedToCheckout()">{{ i18n.t('cart.checkoutBtn') }}</button>
+      <button type="button" class="btn-checkout" [disabled]="hasUnresolvedChoice()" (click)="proceedToCheckout()">{{ i18n.t('cart.checkoutBtn') }}</button>
+      <div *ngIf="!auth.isLoggedIn()" class="guest-note">
+        <strong>{{ i18n.t('cart.guestTitle') }}</strong>
+        <p>{{ i18n.t('cart.guestText') }}</p>
+        <div class="guest-actions">
+          <a class="guest-btn" routerLink="/sign-in" [queryParams]="{ returnUrl: '/checkout' }">{{ i18n.t('cart.guestSignIn') }}</a>
+          <a class="guest-btn guest-btn-ghost" routerLink="/signup" [queryParams]="{ returnUrl: '/checkout' }">{{ i18n.t('cart.guestSignUp') }}</a>
+        </div>
+      </div>
       <div *ngIf="hasUnresolvedChoice()" class="checkout-blocked-note">{{ i18n.t('cart.chooseOptionRequired') }}</div>
-      <button class="btn-continue" (click)="goToHome()">{{ i18n.t('cart.continueShopping') }}</button>
+      <button type="button" class="btn-continue" (click)="goToHome()">{{ i18n.t('cart.continueShopping') }}</button>
     </div>
   </div>
 </div>

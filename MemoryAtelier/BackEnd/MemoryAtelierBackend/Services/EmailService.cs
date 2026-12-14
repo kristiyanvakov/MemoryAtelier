@@ -243,6 +243,38 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             """;
     }
 
+    public async Task SendVerificationCodeAsync(string? customerName, string customerEmail, string code, bool isSignup)
+    {
+        var message = new MimeMessage();
+        message.From.Add(MailboxAddress.Parse(_settings.From));
+        message.To.Add(MailboxAddress.Parse(customerEmail));
+        message.Subject = $"Код за потвърждение {code} — Memory Atelier";
+
+        var greeting = string.IsNullOrWhiteSpace(customerName) ? "Здравейте!" : $"Здравейте, {E(customerName)}!";
+        var reason = isSignup
+            ? "Използвайте този код, за да потвърдите имейла си и да завършите регистрацията."
+            : "Отдавна не сте влизали в профила си. Използвайте този код, за да потвърдите, че това сте вие.";
+
+        var html = $$"""
+            <!DOCTYPE html>
+            <html lang="bg">
+            <head><meta charset="utf-8"><title>Код за потвърждение</title></head>
+            <body style="margin: 0; padding: 24px; background: #fdf8f4; font-family: Lato, Arial, sans-serif; color: #2c1810;">
+              <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 24px; padding: 32px;">
+                <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #a2501f;">Memory Atelier</div>
+                <p style="font-size: 16px; line-height: 1.6;">{{greeting}}</p>
+                <p style="font-size: 14px; color: #5e4639; line-height: 1.7;">{{reason}}</p>
+                <p style="text-align: center; font-size: 36px; font-weight: 700; letter-spacing: 8px; margin: 24px 0; color: #2c1810;">{{code}}</p>
+                <p style="font-size: 13px; color: #5e4639; line-height: 1.6;">Кодът е валиден 10 минути. Ако не сте го поискали, игнорирайте този имейл.</p>
+              </div>
+            </body>
+            </html>
+            """;
+
+        await DeliverAsync(message, html);
+        logger.LogInformation("Verification code email sent to {Email}.", customerEmail);
+    }
+
     public async Task SendPasswordResetAsync(string customerName, string customerEmail, string resetLink)
     {
         var message = new MimeMessage();

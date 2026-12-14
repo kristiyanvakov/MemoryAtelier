@@ -1,6 +1,6 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, afterNextRender, computed, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Footer } from '../footer/footer';
 import { AuthService } from '../../services/auth/auth';
 import { CartService } from '../../services/cartService/cartService';
@@ -26,17 +26,20 @@ export interface NavCategory {
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, Footer],
+  imports: [CommonModule, RouterOutlet, RouterLink, Footer],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css'
 })
-export class Navbar implements OnInit {
+export class Navbar implements OnInit, OnDestroy {
   megaMenuOpen = signal(false);
   hoveredRoot = signal<string | null>(null);
   activeSubcategory = signal<string | null>(null);
   mobileMenuOpen = signal(false);
   activeMobileSection = signal<string | null>(null);
   mobileSearchOpen = signal(false);
+  /** Името на последния добавен артикул; показва се в лентата „Добавено в количката“. */
+  toastName = signal<string | null>(null);
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   searchTerm = signal('');
   searchSuggestionsOpen = signal(false);
@@ -70,6 +73,21 @@ export class Navbar implements OnInit {
     private productService: ProductService,
     public i18n: I18nService
   ) {
+    // Гостската количка живее в localStorage; бройката се чете едва след хидратацията,
+    // за да не се разминава сървърно и браузърно изрисуваният бадж.
+    afterNextRender(() => {
+      this.cartService.init();
+      if (this.authService.isLoggedIn()) this.favouritesService.getCount().subscribe();
+    });
+
+    effect(() => {
+      const added = this.cartService.lastAdded();
+      if (!added) return;
+      this.toastName.set(added.name);
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => this.toastName.set(null), 5000);
+    });
+
     // докато си на страницата с резултати от търсене, полето показва какво си търсил;
     // при напускане ѝ (или при навигация без ?q) се изчиства, за да не остава стар текст в друга секция
     this.router.events.subscribe(event => {
@@ -88,11 +106,13 @@ export class Navbar implements OnInit {
   ngOnInit() {
     this.categoryService.refresh();
 
-    if (this.authService.isLoggedIn()) {
-      this.cartService.getCount().subscribe();
-      this.favouritesService.getCount().subscribe();
-    }
   }
+
+  ngOnDestroy() {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+  }
+
+  dismissToast() { this.toastName.set(null); }
 
   onSearchInput(value: string) {
     this.searchTerm.set(value);
@@ -165,14 +185,14 @@ export class Navbar implements OnInit {
   }
 
   filterBy(category: string) {
-    this.router.navigate(['/home'], { queryParams: { category } });
+    this.router.navigate(['/shop'], { queryParams: { category } });
     this.closeMobileMenu();
   }
 
   submitSearch(term: string) {
     const q = term.trim();
     if (!q) return;
-    this.router.navigate(['/home'], { queryParams: { q } });
+    this.router.navigate(['/shop'], { queryParams: { q } });
     this.searchSuggestionsOpen.set(false);
     this.closeMobileMenu();
     this.closeMegaMenu();
@@ -183,7 +203,7 @@ export class Navbar implements OnInit {
   goToAdmin() { this.router.navigate(['/admin']); this.closeMobileMenu(); }
   goToLogin() { this.router.navigate(['/sign-in']); this.closeMobileMenu(); }
   goToProfile() { this.router.navigate(['/profile']); this.closeMobileMenu(); }
-  goHome() { this.router.navigate(['/home']); this.closeMobileMenu(); }
+  goHome() { this.router.navigate(['/']); this.closeMobileMenu(); }
   goToCart() { this.router.navigate(['/cart']); this.closeMobileMenu(); }
   goToFavourites() { this.router.navigate(['/favourites']); this.closeMobileMenu(); }
   toggleMobileSection(label: string) {

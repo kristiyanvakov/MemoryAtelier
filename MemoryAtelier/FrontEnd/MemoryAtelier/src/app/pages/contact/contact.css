@@ -15,7 +15,7 @@
   gap: 8px;
   background: none;
   border: 1px solid #f0e8e0;
-  color: #888;
+  color: #6b5547;
   padding: 8px 16px;
   border-radius: 20px;
   font-size: 13px;
@@ -26,8 +26,8 @@
   margin-bottom: 24px;
 }
 .btn-back:hover {
-  border-color: #c97d4e;
-  color: #c97d4e;
+  border-color: #a2501f;
+  color: #a2501f;
 }
 
 .contact-header { text-align: center; margin-bottom: 40px; }
@@ -37,7 +37,7 @@
   color: #2c1810;
   margin-bottom: 10px;
 }
-.contact-sub { font-size: 15px; color: #888; }
+.contact-sub { font-size: 15px; color: #6b5547; }
 
 .contact-layout {
   display: grid;
@@ -84,7 +84,7 @@
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #c97d4e;
+  border-color: #a2501f;
 }
 
 .error-msg {
@@ -97,7 +97,7 @@
 
 .btn-submit {
   width: 100%;
-  background: #c97d4e;
+  background: #a2501f;
   color: #fff;
   border: none;
   padding: 14px;
@@ -109,7 +109,7 @@
   transition: background .2s;
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
-.btn-submit:hover:not(:disabled) { background: #b56a3a; }
+.btn-submit:hover:not(:disabled) { background: #843f15; }
 .btn-submit:disabled { opacity: 0.7; cursor: default; }
 
 .btn-spinner {
@@ -128,7 +128,7 @@
 }
 .contact-success i { font-size: 44px; color: #5a8a5a; margin-bottom: 14px; display: block; }
 .contact-success h3 { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 8px; }
-.contact-success p { font-size: 14px; color: #888; }
+.contact-success p { font-size: 14px; color: #6b5547; }
 
 .contact-info {
   background: #fff;
@@ -142,10 +142,10 @@
   color: #2c1810;
   margin-bottom: 10px;
 }
-.contact-info p { font-size: 14px; color: #888; margin-bottom: 18px; line-height: 1.6; }
+.contact-info p { font-size: 14px; color: #6b5547; margin-bottom: 18px; line-height: 1.6; }
 .contact-email {
   display: flex; align-items: center; gap: 8px;
-  color: #c97d4e; font-weight: 600; font-size: 14px;
+  color: #a2501f; font-weight: 600; font-size: 14px;
   text-decoration: none;
 }
 .contact-email:hover { text-decoration: underline; }

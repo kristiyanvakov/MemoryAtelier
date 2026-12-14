@@ -33,56 +33,58 @@
     </div>
 
     <h2 class="auth-title">{{ i18n.t('signup.title') }}</h2>
-    <p class="auth-sub">{{ i18n.t('signup.subtitle') }}</p>
+    @switch (step()) {
+      @case ('email') { <p class="auth-sub">{{ i18n.t('signup.subtitleEmail') }}</p> }
+      @case ('code') { <p class="auth-sub">{{ i18n.t('signup.subtitleCode') }}</p> }
+      @default { <p class="auth-sub">{{ i18n.t('signup.subtitleDetails') }}</p> }
+    }
 
-    <div class="form-row">
+    @if (step() === 'email') {
       <div class="form-group">
-        <label>{{ i18n.t('signup.fullNameLabel') }} <span style="color: red;">*</span></label>
-        <input
-          type="text"
-          [(ngModel)]="name"
-          [placeholder]="i18n.t('signup.fullNamePlaceholder')"
-          class="input" />
+        <label for="su-email">{{ i18n.t('signup.emailLabel') }} <span style="color: red;">*</span></label>
+        <input id="su-email" type="email" [(ngModel)]="email" placeholder="you@example.com" class="input" autocomplete="email" (keydown.enter)="sendCode()" />
       </div>
+    }
 
+    @if (step() === 'code') {
+      <p class="otp-note">{{ i18n.t('otp.sentTo') }} <strong>{{ email }}</strong>. {{ i18n.t('otp.validFor') }}</p>
       <div class="form-group">
-        <label>{{ i18n.t('signup.emailLabel') }} <span style="color: red;">*</span></label>
-        <input
-          type="email"
-          [(ngModel)]="email"
-          placeholder="you@example.com"
-          class="input" />
+        <label for="su-code">{{ i18n.t('otp.codeLabel') }}</label>
+        <input id="su-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" [(ngModel)]="code" placeholder="••••••" class="input code-input" (keydown.enter)="verifyCode()" />
       </div>
-    </div>
+    }
 
-    <div class="form-row">
+    @if (step() === 'details') {
+      <div class="verified-chip"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> {{ i18n.t('signup.emailVerified') }}: {{ email }}</div>
       <div class="form-group">
-        <label>{{ i18n.t('signup.phoneLabel') }} <span style="color: #c97d4ed7;">{{ i18n.t('signup.optional') }}</span></label>
-        <input
-          type="tel"
-          [(ngModel)]="phone"
-          placeholder="+359 88 888 8888"
-          class="input" />
+        <label for="su-name">{{ i18n.t('signup.fullNameLabel') }} <span style="color: red;">*</span></label>
+        <input id="su-name" type="text" [(ngModel)]="name" [placeholder]="i18n.t('signup.fullNamePlaceholder')" class="input" autocomplete="name" />
       </div>
-      <div class="form-group">
-        <label>{{ i18n.t('signup.birthDateLabel') }} <span style="color: #c97d4ed7;">{{ i18n.t('signup.optional') }}</span></label>
-        <input
-          type="date"
-          [(ngModel)]="birthDate"
-          class="input" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>{{ i18n.t('signup.phoneLabel') }} <span style="color: #6b5547;">{{ i18n.t('signup.optional') }}</span></label>
+          <input type="tel" [(ngModel)]="phone" placeholder="+359 88 888 8888" class="input" autocomplete="tel" />
+        </div>
+        <div class="form-group">
+          <label>{{ i18n.t('signup.birthDateLabel') }} <span style="color: #6b5547;">{{ i18n.t('signup.optional') }}</span></label>
+          <input type="date" [(ngModel)]="birthDate" class="input" />
+        </div>
       </div>
-    </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>{{ i18n.t('signup.passwordLabel') }} <span style="color: red;">*</span></label>
+          <app-password-field [(ngModel)]="password" placeholder="••••••••" name="password"></app-password-field>
+        </div>
+        <div class="form-group">
+          <label>{{ i18n.t('signup.confirmPasswordLabel') }} <span style="color: red;">*</span></label>
+          <app-password-field [(ngModel)]="confirmPassword" placeholder="••••••••" name="confirmPassword"></app-password-field>
+        </div>
+      </div>
+    }
 
-    <div class="form-row">
-      <div class="form-group">
-        <label>{{ i18n.t('signup.passwordLabel') }} <span style="color: red;">*</span></label>
-        <app-password-field [(ngModel)]="password" placeholder="••••••••" name="password"></app-password-field>
-      </div>
-      <div class="form-group">
-        <label>{{ i18n.t('signup.confirmPasswordLabel') }} <span style="color: red;">*</span></label>
-        <app-password-field [(ngModel)]="confirmPassword" placeholder="••••••••" name="confirmPassword"></app-password-field>
-      </div>
-    </div>
+    @if (info()) {
+      <div class="info-msg" role="status">{{ info() }}</div>
+    }
 
     @if (error()) {
       <div class="error-msg">
@@ -90,17 +92,37 @@
       </div>
     }
 
-    <button class="btn-submit" (click)="submit()" [disabled]="loading()">
-      @if (loading()) {
-        <span class="btn-spinner"></span> {{ i18n.t('signup.submitting') }}
-      } @else {
-        {{ i18n.t('signup.submit') }}
+    @switch (step()) {
+      @case ('email') {
+        <button class="btn-submit" (click)="sendCode()" [disabled]="loading()">
+          {{ loading() ? i18n.t('signup.sending') : i18n.t('signup.sendCode') }}
+        </button>
       }
-    </button>
+      @case ('code') {
+        <button class="btn-submit" (click)="verifyCode()" [disabled]="loading()">
+          {{ loading() ? i18n.t('signup.verifying') : i18n.t('signup.verify') }}
+        </button>
+        <div class="otp-links">
+          <button type="button" class="link-btn" (click)="sendCode(true)" [disabled]="cooldown() > 0 || loading()">
+            {{ cooldown() > 0 ? i18n.t('otp.resendIn') + ' ' + cooldown() + ' ' + i18n.t('otp.seconds') : i18n.t('otp.resend') }}
+          </button>
+          <button type="button" class="link-btn" (click)="changeEmail()">{{ i18n.t('otp.changeEmail') }}</button>
+        </div>
+      }
+      @default {
+        <button class="btn-submit" (click)="submit()" [disabled]="loading()">
+          @if (loading()) {
+            <span class="btn-spinner"></span> {{ i18n.t('signup.submitting') }}
+          } @else {
+            {{ i18n.t('signup.submit') }}
+          }
+        </button>
+      }
+    }
 
     <div class="auth-divider">
       <span></span>
-      <p style="font-size: 13px;">{{ i18n.t('signup.haveAccount') }} <a routerLink="/sign-in" class="btn-signin">{{ i18n.t('signup.loginLink') }}</a></p>
+      <p style="font-size: 13px;">{{ i18n.t('signup.haveAccount') }} <a routerLink="/sign-in" [queryParams]="returnUrl ? { returnUrl: returnUrl } : null" class="btn-signin">{{ i18n.t('signup.loginLink') }}</a></p>
       <span></span>
     </div>
   </div>

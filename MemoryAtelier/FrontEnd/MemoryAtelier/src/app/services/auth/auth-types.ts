@@ -1,10 +1,12 @@
-export interface LoginRequest { email: string; password: string; }
+export interface LoginRequest { email: string; password: string; code?: string; }
+export interface LoginCodeRequired { codeRequired: true; email: string; }
 export interface RegisterRequest {
   name: string;
   email: string;
   password: string;
   phoneNumber?: string;
   birthDate?: Date;
+  verificationToken?: string;
 }
 export interface AuthResponse { token: string; role: string; name: string; userId: string; phone?: string; }
 
@@ -45,6 +47,10 @@ export interface Product {
   stock: number;
   createdAt: string;
   isHidden: boolean;
+  // Продукти със същата variantGroup са варианти (напр. цвят) на един и същ продукт — вж. shared/shop-utils.ts
+  variantGroup?: string | null;
+  variantLabel?: string | null;
+  variantLabelEn?: string | null;
 }
 
 export interface TrashedProduct {
@@ -73,14 +79,21 @@ export interface CreateProductDto {
   descriptionEn: string | null;
   imageUrls: string[];
   stock: number;
+  variantGroup?: string | null;
+  variantLabel?: string | null;
+  variantLabelEn?: string | null;
 }
 
 export type FulfillmentChoice = 'Split' | 'Wait';
 
 export interface CartItem {
+  /** За влезли потребители — id на реда в количката; за гост — productId. */
   id: string;
   productId: string;
   productName: string;
+  productNameEn?: string | null;
+  variantLabel?: string | null;
+  variantLabelEn?: string | null;
   imageUrl: string;
   price: number;
   quantity: number;

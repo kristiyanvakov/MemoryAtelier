@@ -1,15 +1,17 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule, NgFor, NgIf } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../services/auth/auth';
 import { CartService } from '../../../services/cartService/cartService';
 import { CartItem, FulfillmentChoice } from '../../../services/auth/auth-types';
 import { I18nService } from '../../../services/i18n/i18n';
+import { shortName } from '../../../shared/shop-utils';
 import { SeoService } from '../../../services/seo/seo';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule, NgFor, NgIf],
+  imports: [CommonModule, NgFor, NgIf, RouterLink],
   templateUrl: './cart.html',
   styleUrls: ['./cart.css']
 })
@@ -17,7 +19,7 @@ export class Cart implements OnInit {
   items = signal<CartItem[]>([]);
   loading = signal(false);
 
-  constructor(private cartService: CartService, private router: Router, public i18n: I18nService, private seo: SeoService) {}
+  constructor(private cartService: CartService, private router: Router, public i18n: I18nService, private seo: SeoService, public auth: AuthService) {}
 
   ngOnInit() {
     this.seo.update({ title: 'Количка | Memory Atelier', description: 'Вашата количка в Memory Atelier.', path: '/cart', noindex: true });
@@ -80,7 +82,15 @@ export class Cart implements OnInit {
   get subtotal() { return this.items().reduce((s, i) => s + i.total, 0); }
   get itemCount() { return this.items().reduce((s, i) => s + i.quantity, 0); }
 
-  goToHome() { this.router.navigate(['/home']); }
+  goToHome() { this.router.navigate(['/shop']); }
+
+  itemName(item: CartItem): string {
+    return shortName(this.i18n.pick(item.productName, item.productNameEn ?? null), this.i18n.lang());
+  }
+
+  itemVariant(item: CartItem): string {
+    return this.i18n.pick(item.variantLabel ?? '', item.variantLabelEn ?? null);
+  }
 
   proceedToCheckout() {
     if (this.hasUnresolvedChoice()) return;

@@ -1,9 +1,14 @@
-﻿namespace MemoryAtelierBackend.DTOs;
+namespace MemoryAtelierBackend.DTOs;
 
 public enum PurgeResult { NotFound, HasReferences, Purged }
 
-public record RegisterDto(string Name, string Email, string Password, string? PhoneNumber, DateTime? BirthDate);
-public record LoginDto(string Email, string Password);
+public record RegisterDto(string Name, string Email, string Password, string? PhoneNumber, DateTime? BirthDate, string? VerificationToken = null);
+public record LoginDto(string Email, string Password, string? Code = null);
+public record SendCodeDto(string Email);
+public record VerifyCodeDto(string Email, string Code);
+public record VerificationTokenDto(string VerificationToken);
+/// <summary>Returned by login when a fresh email code is needed before the session is issued.</summary>
+public record LoginCodeRequiredDto(bool CodeRequired, string Email);
 public record AuthResponseDto(string Token, string Role, string Name, Guid UserId, string? Phone);
 
 public record UserProfileDto(Guid Id, string Name, string Email, string? PhoneNumber, string? City, string? Address, string? PostCode);
@@ -30,7 +35,10 @@ public record CreateProductDto(
     string? Description,
     string? DescriptionEn,
     List<string> ImageUrls,
-    int Stock
+    int Stock,
+    string? VariantGroup = null,
+    string? VariantLabel = null,
+    string? VariantLabelEn = null
 );
 
 public record UpdateProductDto(
@@ -41,7 +49,10 @@ public record UpdateProductDto(
     string? Description,
     string? DescriptionEn,
     List<string> ImageUrls,
-    int Stock
+    int Stock,
+    string? VariantGroup = null,
+    string? VariantLabel = null,
+    string? VariantLabelEn = null
 );
 
 public record ProductDto(
@@ -56,7 +67,10 @@ public record ProductDto(
     List<ProductImageDto> Images,
     int Stock,
     DateTime CreatedAt,
-    bool IsHidden = false
+    bool IsHidden = false,
+    string? VariantGroup = null,
+    string? VariantLabel = null,
+    string? VariantLabelEn = null
 );
 
 public record UpdateProductStockDto(int Stock);
@@ -64,7 +78,7 @@ public record UpdateProductStockDto(int Stock);
 public record TrashedProductDto(Guid Id, string Name, string? NameEn, string? ImageUrl, decimal Price, DateTime DeletedAt);
 public record TrashedCategoryDto(Guid Id, string Name, string? NameEn, DateTime DeletedAt, List<TrashedCategoryDto> Children);
 
-public record CartItemDto(Guid Id, Guid ProductId, string ProductName, string? ImageUrl, decimal Price, int Quantity, decimal Total, int Stock, string? FulfillmentChoice);
+public record CartItemDto(Guid Id, Guid ProductId, string ProductName, string? ImageUrl, decimal Price, int Quantity, decimal Total, int Stock, string? FulfillmentChoice, string? ProductNameEn = null, string? VariantLabel = null, string? VariantLabelEn = null);
 public record AddToCartDto(Guid ProductId, int Quantity);
 public record UpdateCartDto(int Quantity, string? FulfillmentChoice = null);
 public record FavouriteDto(Guid Id, Guid ProductId, string ProductName, string? ImageUrl, decimal Price);

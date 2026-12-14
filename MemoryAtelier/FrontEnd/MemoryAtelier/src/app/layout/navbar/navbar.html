@@ -3,20 +3,22 @@
     <div class="container-nav">
 
       <!-- 1. LEFT: brand + hamburger -->
-      <div class="brand" (click)="goHome()">
-        <button class="hamburger" (click)="$event.stopPropagation(); toggleMobileMenu()">
+      <div class="brand">
+        <button type="button" class="hamburger" [attr.aria-label]="i18n.t(mobileMenuOpen() ? 'nav.closeMenu' : 'nav.menu')" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="mobile-menu" (click)="$event.stopPropagation(); toggleMobileMenu()">
           <span [class.open]="mobileMenuOpen()"></span>
           <span [class.open]="mobileMenuOpen()"></span>
           <span [class.open]="mobileMenuOpen()"></span>
         </button>
-        <img style="height:40px;width:40px;" src="roundedLogo.png" alt="Logo" class="logo" />
+        <a class="brand-link" routerLink="/" aria-label="Memory Atelier">
+          <img style="height:40px;width:40px;" src="roundedLogo.png" alt="" class="logo" />
+        </a>
         <!-- Mobile-only: toggles the dropdown search pill below the navbar -->
         <button class="icon-btn mobile-search-btn" type="button" (click)="$event.stopPropagation(); toggleMobileSearch()" [attr.aria-label]="i18n.t('nav.search')">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
           </svg>
         </button>
-        <span class="brand-name">Memory Atelier</span>
+        <a class="brand-name" routerLink="/">Memory Atelier</a>
       </div>
 
       <!-- 2. CATEGORIES trigger — opens a vertical list on the left, like a mini "all categories" sidebar -->
@@ -24,7 +26,7 @@
         <div class="nav-item"
           (mouseenter)="openMegaMenu()"
           (mouseleave)="closeMegaMenu()">
-          <button type="button" class="categories-trigger" (click)="megaMenuOpen() ? closeMegaMenu() : openMegaMenu()">
+          <button type="button" class="categories-trigger" [attr.aria-expanded]="megaMenuOpen()" (click)="megaMenuOpen() ? closeMegaMenu() : openMegaMenu()">
             <span class="categories-icon">☰</span>
             {{ i18n.t('nav.categories') }}
             <span class="nav-arrow">▾</span>
@@ -36,13 +38,14 @@
               <div class="mega-menu-inner">
                 <div class="mega-col mega-col-roots">
                   @for (item of navItems(); track item.label) {
-                    <div class="mega-root-item"
+                    <button type="button" class="mega-root-item"
                       [class.active-sub]="hoveredRoot() === item.label"
                       (mouseenter)="hoveredRoot.set(item.label); clearSubcategory()"
+                      (focus)="hoveredRoot.set(item.label); clearSubcategory()"
                       (click)="filterBy(item.value); closeMegaMenu()">
                       {{ item.label }}
-                      @if (item.subcategories) { <span class="sub-arrow">›</span> }
-                    </div>
+                      @if (item.subcategories) { <span class="sub-arrow" aria-hidden="true">›</span> }
+                    </button>
                   }
                 </div>
 
@@ -50,14 +53,15 @@
                   @if (root.subcategories) {
                     <div class="mega-col mega-col-subs">
                       @for (sub of root.subcategories; track sub.label) {
-                        <div class="dropdown-item"
+                        <button type="button" class="dropdown-item"
                           [class.has-children]="sub.children"
                           [class.active-sub]="activeSubcategory() === sub.label"
                           (mouseenter)="sub.children ? openSubcategory(sub.label) : clearSubcategory()"
+                          (focus)="sub.children ? openSubcategory(sub.label) : clearSubcategory()"
                           (click)="filterBy(sub.value); closeMegaMenu()">
                           {{ sub.label }}
-                          @if (sub.children) { <span class="sub-arrow">›</span> }
-                        </div>
+                          @if (sub.children) { <span class="sub-arrow" aria-hidden="true">›</span> }
+                        </button>
                       }
                     </div>
                   }
@@ -65,7 +69,7 @@
                     @if (sub.children && activeSubcategory() === sub.label) {
                       <div class="mega-col mega-col-children">
                         @for (child of sub.children; track child.value) {
-                          <div class="dropdown-item" (click)="filterBy(child.value); closeMegaMenu()">{{ child.label }}</div>
+                          <button type="button" class="dropdown-item" (click)="filterBy(child.value); closeMegaMenu()">{{ child.label }}</button>
                         }
                       </div>
                     }
@@ -85,6 +89,7 @@
             class="search-input"
             [placeholder]="i18n.t('nav.searchPlaceholder')"
             name="q"
+            [attr.aria-label]="i18n.t('nav.search')"
             [value]="searchTerm()"
             (input)="onSearchInput($any($event.target).value)"
             (focus)="onSearchInput(searchTerm())"
@@ -115,7 +120,7 @@
       <!-- 4. RIGHT: actions -->
       <div class="nav-actions">
 
-        <button class="lang-switch" type="button" (click)="i18n.toggle()" title="Switch language">
+        <button class="lang-switch" type="button" (click)="i18n.toggle()" [attr.aria-label]="i18n.lang() === 'bg' ? 'Switch to English' : 'Превключи на български'">
           {{ i18n.lang() === 'bg' ? 'EN' : 'BG' }}
         </button>
 
@@ -125,14 +130,14 @@
           }
           <button class="btn-outline" (click)="logout()">{{ i18n.t('nav.logout') }}</button>
 
-          <button class="btn-logout-icon" (click)="goToProfile()" [title]="authService.name()">
+          <button class="btn-logout-icon" (click)="goToProfile()" [title]="authService.name()" [attr.aria-label]="i18n.t('nav.account')">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-person-check" viewBox="0 0 16 16">
               <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.174.144l-.774-.773a.5.5 0 0 1 .708-.708l.547.548 1.17-1.951a.5.5 0 1 1 .858.514M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/>
               <path d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z"/>
             </svg>
           </button>
         } @else {
-          <button class="btn-signin-icon" (click)="goToLogin()" [title]="i18n.t('nav.signIn')">
+          <button class="btn-signin-icon" (click)="goToLogin()" [attr.aria-label]="i18n.t('nav.signIn')">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person" viewBox="0 0 16 16">
               <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
             </svg>
@@ -141,19 +146,19 @@
         }
 
         <!-- Favourites -->
-        <button class="icon-btn" (click)="goToFavourites()" [title]="i18n.t('nav.favourites')">
+        <button type="button" class="icon-btn" (click)="goToFavourites()" [attr.aria-label]="i18n.t('nav.favourites')">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
           </svg>
           @if (favouritesService.favCount() > 0) {
-            <span class="icon-badge">{{ favouritesService.favCount() }}</span>
+            <span class="icon-badge" aria-hidden="true">{{ favouritesService.favCount() }}</span>
           }
         </button>
 
         <!-- Cart -->
-        <button class="icon-btn" (click)="goToCart()" [title]="i18n.t('nav.cart')">
+        <button type="button" class="icon-btn" (click)="goToCart()" [attr.aria-label]="i18n.t('nav.cartLabel') + (cartService.cartCount() > 0 ? ', ' + cartService.cartCount() + ' ' + i18n.t('nav.cartItems') : '')">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round">
@@ -161,7 +166,7 @@
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
           </svg>
           @if (cartService.cartCount() > 0) {
-            <span class="icon-badge">{{ cartService.cartCount() }}</span>
+            <span class="icon-badge" aria-hidden="true">{{ cartService.cartCount() }}</span>
           }
         </button>
 
@@ -169,19 +174,20 @@
     </div>
 
     <!-- MOBILE MENU -->
-    <div class="mobile-menu" [class.open]="mobileMenuOpen()">
+    <div class="mobile-menu" id="mobile-menu" [class.open]="mobileMenuOpen()" [attr.inert]="mobileMenuOpen() ? null : ''">
       @for (item of navItems(); track item.label) {
         <div class="mobile-section">
 
           <!-- HEADER: тапване на името филтрира; стрелката само разгъва подсекциите -->
           <div class="mobile-section-header">
-            <span class="mobile-section-title" (click)="filterBy(item.value)">{{ item.label }}</span>
+            <button type="button" class="mobile-section-title" (click)="filterBy(item.value)">{{ item.label }}</button>
             @if (item.subcategories?.length) {
               <button
                 type="button"
                 class="mobile-section-toggle"
                 (click)="toggleMobileSection(item.label)"
-                [attr.aria-label]="item.label">
+                [attr.aria-label]="item.label"
+                [attr.aria-expanded]="activeMobileSection() === item.label">
                 <span class="mobile-section-arrow" [class.open]="activeMobileSection() === item.label">▾</span>
               </button>
             }
@@ -191,19 +197,19 @@
           @if (activeMobileSection() === item.label) {
             <div class="mobile-dropdown-overlay">
               @for (sub of item.subcategories || []; track sub.label) {
-                <div class="mobile-link"
+                <button type="button" class="mobile-link"
                     (click)="sub.children ? openSubcategory(sub.label) : filterBy(sub.value)"
                     [class.active]="activeSubcategory() === sub.label">
                   {{ sub.label }}
                   @if (sub.children) {
-                    <span class="sub-arrow" [class.open]="activeSubcategory() === sub.label">›</span>
+                    <span class="sub-arrow" aria-hidden="true" [class.open]="activeSubcategory() === sub.label">›</span>
                   }
-                </div>
+                </button>
 
                 @if (sub.children && activeSubcategory() === sub.label) {
                   <div class="mobile-col-right">
                     @for (child of sub.children; track child.value) {
-                      <div class="mobile-child-link" (click)="filterBy(child.value)">{{ child.label }}</div>
+                      <button type="button" class="mobile-child-link" (click)="filterBy(child.value)">{{ child.label }}</button>
                     }
                   </div>
                 }
@@ -213,7 +219,8 @@
 
         </div>
       }
-</div>
+      <a class="mobile-about" routerLink="/about">{{ i18n.t('nav.about') }}</a>
+    </div>
 
   </nav>
 
@@ -228,6 +235,7 @@
           class="search-input"
           [placeholder]="i18n.t('nav.searchPlaceholder')"
           name="q"
+          [attr.aria-label]="i18n.t('nav.search')"
           [value]="searchTerm()"
           (input)="onSearchInput($any($event.target).value)"
           autocomplete="off"
@@ -254,6 +262,16 @@
       }
     </div>
   }
+
+  <div class="cart-toast-wrap" role="status" aria-live="polite">
+    @if (toastName(); as name) {
+      <div class="cart-toast">
+        <span class="cart-toast-text"><span aria-hidden="true">✓ </span>{{ i18n.t('cart.added') }}</span>
+        <a class="cart-toast-link" routerLink="/cart" (click)="dismissToast()">{{ i18n.t('cart.view') }}</a>
+        <button type="button" class="cart-toast-close" [attr.aria-label]="i18n.t('cart.dismiss')" (click)="dismissToast()">×</button>
+      </div>
+    }
+  </div>
 
   <main class="content">
     <router-outlet />

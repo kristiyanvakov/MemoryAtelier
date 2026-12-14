@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, computed, inject, effect, untracked } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Product } from '../../services/auth/auth-types';
 import { ProductService } from '../../services/product/product';  // <- вместо HttpClient
 import { CartService } from '../../services/cartService/cartService';
@@ -11,6 +11,9 @@ import { I18nService } from '../../services/i18n/i18n';
 import { SeoService } from '../../services/seo/seo';
 import { environment } from '../../../environments/environment';
 import { ThumbUrlPipe } from '../../shared/thumb-url';
+import { CatalogService } from '../../services/catalog/catalog';
+import { ShopNavService } from '../../services/catalog/shop-nav';
+import { bodyDescription, extractFacts, shortName, variantLabel } from '../../shared/shop-utils';
 
 export interface Review {
   id: string;
@@ -23,7 +26,7 @@ export interface Review {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, ThumbUrlPipe],
+  imports: [CommonModule, RouterLink, ThumbUrlPipe],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css'
 })
@@ -38,6 +41,14 @@ export class ProductDetail implements OnInit {
   public authService = inject(AuthService);
   public i18n = inject(I18nService);
   private seo = inject(SeoService);
+  private catalog = inject(CatalogService);
+  private shopNav = inject(ShopNavService);
+
+  /** Адресът на последните резултати от магазина — за връзка „Обратно към резултатите“. */
+  readonly resultsUrl = computed(() => {
+    const url = this.shopNav.lastResultsUrl();
+    return url ? this.router.parseUrl(url) : null;
+  });
 
   // Смяна на езика (/en <-> /) — прерисува заглавието, описанието и JSON-LD на продукта.
   private readonly langSeo = effect(() => {
@@ -79,7 +90,43 @@ export class ProductDetail implements OnInit {
     }));
   });
 
+  /** Продукти със същата variantGroup (включително текущия), подредени по етикет. */
+  variants = computed(() => {
+    const p = this.product();
+    if (!p?.variantGroup) return [];
+    const lang = this.i18n.lang();
+    const list = this.catalog.products().filter(x => x.variantGroup === p.variantGroup && !x.isHidden);
+    if (!list.some(x => x.id === p.id)) list.push(p);
+    return list
+      .map(x => ({ product: x, label: variantLabel(x, lang) }))
+      .sort((a, b) => a.label.localeCompare(b.label, lang));
+  });
+
+  displayName = computed(() => {
+    const p = this.product();
+    return p ? shortName(this.i18n.pick(p.name, p.nameEn), this.i18n.lang()) : '';
+  });
+
+  facts = computed(() => {
+    const p = this.product();
+    return p ? extractFacts(this.i18n.pick(p.description, p.descriptionEn), this.i18n.lang()) : [];
+  });
+
+  bodyText = computed(() => {
+    const p = this.product();
+    if (!p) return '';
+    return bodyDescription(this.i18n.pick(p.description, p.descriptionEn), this.i18n.pick(p.name, p.nameEn), this.i18n.lang());
+  });
+
+  bodyParagraphs = computed(() => this.bodyText().split(/\n+/).map(s => s.trim()).filter(Boolean));
+
+  shopLink = computed(() => {
+    const c = this.product()?.categories[0];
+    return c ? { category: c.id } : {};
+  });
+
   ngOnInit() {
+    this.catalog.load();
     this.route.paramMap.subscribe(params => {
       const id = params.get('id')!;
       this.loadProduct(id);
@@ -187,8 +234,8 @@ export class ProductDetail implements OnInit {
   private updateBreadcrumbJsonLd(p: Product, name: string) {
     const category = p.categories[0];
     const items = [
-      { name: this.i18n.t('pd.breadcrumbHome'), url: this.seo.absoluteUrl('/home') },
-      ...(category ? [{ name: this.i18n.pick(category.name, category.nameEn), url: this.seo.absoluteUrl('/home') }] : []),
+      { name: this.i18n.t('pd.breadcrumbHome'), url: this.seo.absoluteUrl('/') },
+      ...(category ? [{ name: this.i18n.pick(category.name, category.nameEn), url: this.seo.absoluteUrl(`/shop?category=${category.id}`) }] : []),
       { name, url: this.seo.absoluteUrl(`/product/${p.id}/${p.slug}`) }
     ];
 
@@ -256,8 +303,8 @@ export class ProductDetail implements OnInit {
 
   addToCart() {
     const p = this.product();
-    if (!p || !this.authService.isLoggedIn()) return;
-    this.cartService.addToCart(p.id, this.quantity()).subscribe({
+    if (!p || p.stock <= 0) return;
+    this.cartService.addToCart(p.id, this.quantity(), this.displayName()).subscribe({
       next: () => {
         this.addedToCart.set(true);
         setTimeout(() => this.addedToCart.set(false), 2500);
@@ -292,7 +339,8 @@ export class ProductDetail implements OnInit {
   }
 
   goToProduct(p: Product) { this.router.navigate(['/product', p.id, p.slug]); }
-  goBack() { this.router.navigate(['/home']); }
+  shortNameOf(p: Product): string { return shortName(this.i18n.pick(p.name, p.nameEn), this.i18n.lang()); }
+  goBack() { this.router.navigate(['/shop']); }
 
   categoryNames(categories: { name: string; nameEn: string | null }[]): string {
     return categories.map(c => this.i18n.pick(c.name, c.nameEn)).join(', ');

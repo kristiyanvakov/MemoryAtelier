@@ -106,7 +106,7 @@ public class OrderService(
             {
                 Id = Guid.NewGuid(),
                 ProductId = product.Id,
-                ProductName = product.Name,
+                ProductName = string.IsNullOrWhiteSpace(product.VariantLabel) ? product.Name : $"{product.Name} ({product.VariantLabel})",
                 UnitPrice = product.Price,
                 Quantity = quantity,
                 FulfillmentChoice = fulfillmentChoice,

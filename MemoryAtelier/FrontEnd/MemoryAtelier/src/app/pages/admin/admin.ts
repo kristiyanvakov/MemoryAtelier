@@ -174,7 +174,10 @@ export class Admin implements OnInit, AfterViewInit {
     description: '',
     descriptionEn: null,
     imageUrls: [],
-    stock: 0
+    stock: 0,
+    variantGroup: null,
+    variantLabel: null,
+    variantLabelEn: null
   };
   categoryDropdownOpen = signal(false);
   subcategoryDropdownOpen = signal(false);
@@ -593,7 +596,10 @@ export class Admin implements OnInit, AfterViewInit {
       description: '',
       descriptionEn: null,
       imageUrls: [],
-      stock: 0
+      stock: 0,
+      variantGroup: null,
+      variantLabel: null,
+      variantLabelEn: null
     };
     this.closeAllCategoryDropdowns();
     this.showModal.set(true);
@@ -610,7 +616,10 @@ export class Admin implements OnInit, AfterViewInit {
       description: product.description,
       descriptionEn: product.descriptionEn,
       imageUrls: product.images.map(image => image.imageUrl),
-      stock: product.stock
+      stock: product.stock,
+      variantGroup: product.variantGroup ?? null,
+      variantLabel: product.variantLabel ?? null,
+      variantLabelEn: product.variantLabelEn ?? null
     };
     this.closeAllCategoryDropdowns();
     this.showModal.set(true);

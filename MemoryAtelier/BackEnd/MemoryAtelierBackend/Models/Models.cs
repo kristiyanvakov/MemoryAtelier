@@ -1,4 +1,4 @@
-﻿namespace MemoryAtelierBackend.Models;
+namespace MemoryAtelierBackend.Models;
 
 public class User
 {
@@ -13,6 +13,22 @@ public class User
     public string? City { get; set; }
     public string? Address { get; set; }
     public string? PostCode { get; set; }
+    /// <summary>Last successful sign-in. Used to ask for an email code after a long break.</summary>
+    public DateTime? LastLoginAt { get; set; }
+}
+
+/// <summary>One-time email code used for sign-up verification and for sign-in after a long absence.</summary>
+public class EmailVerificationCode
+{
+    public Guid Id { get; set; }
+    public string Email { get; set; } = string.Empty;
+    /// <summary>"signup" or "login".</summary>
+    public string Purpose { get; set; } = string.Empty;
+    public string CodeHash { get; set; } = string.Empty;
+    public DateTime ExpiresAt { get; set; }
+    public int Attempts { get; set; }
+    public bool Used { get; set; }
+    public DateTime CreatedAt { get; set; }
 }
 
 public class PasswordResetToken
@@ -62,6 +78,10 @@ public class Product
     public DateTime? DeletedAt { get; set; }
     // Скрит от публичния сайт (но не изтрит). Не каскадира от категория — видимостта му спрямо скрита секция се смята динамично, вж. ProductService.GetAllAsync
     public bool IsHidden { get; set; }
+    // Продукти със същата VariantGroup са варианти на един артикул (напр. цвят на кашпата); VariantLabel е етикетът на избора
+    public string? VariantGroup { get; set; }
+    public string? VariantLabel { get; set; }
+    public string? VariantLabelEn { get; set; }
 }
 
 public class ProductImage

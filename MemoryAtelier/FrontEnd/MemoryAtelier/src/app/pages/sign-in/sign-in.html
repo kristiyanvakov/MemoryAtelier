@@ -14,8 +14,19 @@
       <span class="brand-logo">✿</span>
       <span class="brand-name">Memory Atelier</span>
     </div>
-    <h2 class="auth-title">{{ i18n.t('signin.title') }}</h2>
-    <p class="auth-sub">{{ i18n.t('signin.subtitle') }}</p>
+    @if (step() === 'credentials') {
+      <h2 class="auth-title">{{ i18n.t('signin.title') }}</h2>
+      <p class="auth-sub">{{ i18n.t('signin.subtitle') }}</p>
+    } @else {
+      <h2 class="auth-title">{{ i18n.t('signin.codeTitle') }}</h2>
+      <p class="otp-note">{{ i18n.t('signin.codeSub') }} <strong>{{ email }}</strong>. {{ i18n.t('otp.validFor') }}</p>
+    }
+
+    @if (returnUrl) {
+      <div class="info-msg">
+        <i class="bi bi-bag-check"></i> {{ i18n.t('signin.returnNote') }}
+      </div>
+    }
 
     @if (sessionExpired()) {
       <div class="info-msg">
@@ -23,29 +34,48 @@
       </div>
     }
 
-    <div class="form-group">
-      <label>{{ i18n.t('signin.emailLabel') }}</label>
-      <input type="email" [(ngModel)]="email" placeholder="you@example.com" class="input" />
-    </div>
-    <div class="form-group">
-      <div class="form-group-header">
-        <label>{{ i18n.t('signin.passwordLabel') }}</label>
-        <a class="forgot-link" routerLink="/forgot-password">{{ i18n.t('signin.forgotPassword') }}</a>
+    @if (step() === 'credentials') {
+      <div class="form-group">
+        <label for="si-email">{{ i18n.t('signin.emailLabel') }}</label>
+        <input id="si-email" type="email" [(ngModel)]="email" placeholder="you@example.com" class="input" autocomplete="email" (keydown.enter)="submit()" />
       </div>
-      <app-password-field [(ngModel)]="password" placeholder="••••••••" name="password"></app-password-field>
-    </div>
+      <div class="form-group">
+        <div class="form-group-header">
+          <label>{{ i18n.t('signin.passwordLabel') }}</label>
+          <a class="forgot-link" routerLink="/forgot-password">{{ i18n.t('signin.forgotPassword') }}</a>
+        </div>
+        <app-password-field [(ngModel)]="password" placeholder="••••••••" name="password"></app-password-field>
+      </div>
+    } @else {
+      <div class="form-group">
+        <label for="si-code">{{ i18n.t('otp.codeLabel') }}</label>
+        <input id="si-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" [(ngModel)]="code" placeholder="••••••" class="input code-input" (keydown.enter)="submit()" />
+      </div>
+    }
 
+    @if (info()) {
+      <div class="info-msg" role="status">{{ info() }}</div>
+    }
     @if (error()) {
       <div class="error-msg">{{ error() }}</div>
     }
 
     <button class="btn-submit" (click)="submit()" [disabled]="loading()">
-      {{ loading() ? i18n.t('signin.submitting') : i18n.t('signin.submit') }}
+      {{ loading() ? i18n.t('signin.submitting') : (step() === 'code' ? i18n.t('signin.codeSubmit') : i18n.t('signin.submit')) }}
     </button>
+
+    @if (step() === 'code') {
+      <div class="otp-links">
+        <button type="button" class="link-btn" (click)="resend()" [disabled]="cooldown() > 0 || loading()">
+          {{ cooldown() > 0 ? i18n.t('otp.resendIn') + ' ' + cooldown() + ' ' + i18n.t('otp.seconds') : i18n.t('otp.resend') }}
+        </button>
+        <button type="button" class="link-btn" (click)="back()">{{ i18n.t('otp.changeEmail') }}</button>
+      </div>
+    }
 
     <p class="auth-switch">
       {{ i18n.t('signin.noAccount') }}
-      <a routerLink="/signup">{{ i18n.t('signin.registerLink') }}</a>
+      <a routerLink="/signup" [queryParams]="returnUrl ? { returnUrl: returnUrl } : null">{{ i18n.t('signin.registerLink') }}</a>
     </p>
   </div>
 </div>

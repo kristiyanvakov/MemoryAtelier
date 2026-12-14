@@ -8,7 +8,7 @@
 
 .auth-left {
   flex: 1;
-  background: radial-gradient(ellipse at 60% 50%, #f5c4a1, #e8a87c, #c97d4e);
+  background: radial-gradient(ellipse at 60% 50%, #f5c4a1, #e8a87c, #a2501f);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -86,7 +86,7 @@
   gap: 8px;
   background: none;
   border: 1px solid #ede5df;
-  color: #888;
+  color: #6b5547;
   padding: 7px 14px;
   border-radius: 20px;
   font-size: 12px;
@@ -98,8 +98,8 @@
   align-self: flex-start;
 }
 .btn-back:hover {
-  border-color: #c97d4e;
-  color: #c97d4e;
+  border-color: #a2501f;
+  color: #a2501f;
 }
 
 .auth-brand {
@@ -108,11 +108,11 @@
   gap: 8px;
   margin-bottom: 20px;
 }
-.brand-logo { font-size: 20px; color: #c97d4e; }
+.brand-logo { font-size: 20px; color: #a2501f; }
 .brand-name {
   font-family: 'Playfair Display', serif;
   font-size: 18px;
-  color: #c97d4e;
+  color: #a2501f;
   font-weight: 700;
 }
 
@@ -125,7 +125,7 @@
 }
 .auth-sub {
   font-size: 13px;
-  color: #bbb;
+  color: #6b5547;
   margin-bottom: 12px;
 }
 
@@ -146,7 +146,7 @@ label {
   align-items: center;
   gap: 5px;
   font-size: 10px;
-  color: #c97d4e;
+  color: #a2501f;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -166,7 +166,7 @@ label {
   font-family: 'Lato', sans-serif;
 }
 .input:focus {
-  border-color: #c97d4e;
+  border-color: #a2501f;
   background: #fff;
   box-shadow: 0 0 0 3px rgba(201,125,78,.1);
 }
@@ -188,7 +188,7 @@ label {
 
 .btn-submit {
   width: 100%;
-  background: #c97d4e;
+  background: #a2501f;
   color: #fff;
   border: none;
   padding: 15px;
@@ -206,7 +206,7 @@ label {
   gap: 8px;
   letter-spacing: 0.3px;
 }
-.btn-submit:hover { background: #b56a3a; transform: translateY(-1px); }
+.btn-submit:hover { background: #843f15; transform: translateY(-1px); }
 .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
 .btn-spinner {
@@ -231,7 +231,7 @@ label {
 }
 .auth-divider p { font-size: 12px; color: #ccc; white-space: nowrap; }
 
-.btn-signin { color: #c97d4e; text-decoration: none; font-weight: 600;}
+.btn-signin { color: #a2501f; text-decoration: none; font-weight: 600;}
 .btn-signin:hover { text-decoration: underline; }
 
 @media (max-width: 900px) {
@@ -240,3 +240,18 @@ label {
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+/* Поле за еднократен код */
+.code-input { text-align: center; font-size: 26px; letter-spacing: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.otp-note { font-size: 14px; color: #5e4639; line-height: 1.6; margin: 0 0 16px; }
+.otp-note strong { color: #2c1810; word-break: break-all; }
+.otp-links { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; margin-top: 14px; }
+.link-btn { background: none; border: none; padding: 8px 4px; min-height: 44px; font: inherit; font-size: 14px; color: #8f4318; text-decoration: underline; cursor: pointer; }
+.link-btn:disabled { color: #6b5547; text-decoration: none; cursor: default; }
+.verified-chip { display: inline-flex; align-items: center; gap: 6px; background: #eaf5ec; color: #1e5c2e; border-radius: 999px; padding: 6px 12px; font-size: 13px; margin-bottom: 16px; }
+
+/* Полета извън ред не се разтягат по височина; на телефон редовете се подреждат един под друг */
+.auth-card > .form-group { flex: 0 0 auto; padding: 10px; }
+@media (max-width: 600px) {
+  .form-row { flex-direction: column; gap: 4px; padding: 4px 10px; }
+  .form-row .form-group { flex: 0 0 auto; }
+}

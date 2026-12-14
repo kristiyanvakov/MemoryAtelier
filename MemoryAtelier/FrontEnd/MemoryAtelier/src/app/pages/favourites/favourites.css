@@ -17,7 +17,7 @@
   font-size: 32px;
   color: #2c1810;
 }
-.fav-count { font-size: 14px; color: #aaa; }
+.fav-count { font-size: 14px; color: #6b5547; }
 
 .empty-state {
   text-align: center;
@@ -29,7 +29,7 @@
 }
 .empty-icon { font-size: 56px; color: #e0d0c4; }
 .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 24px; color: #2c1810; }
-.empty-state p { font-size: 14px; color: #aaa; }
+.empty-state p { font-size: 14px; color: #6b5547; }
 
 .fav-grid {
   display: grid;
@@ -73,7 +73,7 @@
   margin-bottom: 14px;
 }
 .fav-footer { display: flex; justify-content: space-between; align-items: center; }
-.fav-price { font-size: 18px; font-weight: 700; color: #c97d4e; }
+.fav-price { font-size: 18px; font-weight: 700; color: #a2501f; }
 .btn-cart {
   background: #2c1810;
   color: #fff;
@@ -85,21 +85,21 @@
   font-family: 'Lato', sans-serif;
   transition: background .2s;
 }
-.btn-cart:hover { background: #c97d4e; }
+.btn-cart:hover { background: #a2501f; }
 
 .btn-primary {
-  background: #c97d4e; color: #fff; border: none;
+  background: #a2501f; color: #fff; border: none;
   padding: 12px 28px; border-radius: 12px; font-size: 14px;
   font-weight: 600; cursor: pointer; font-family: 'Lato', sans-serif;
   transition: background .2s;
 }
-.btn-primary:hover { background: #b56a3a; }
+.btn-primary:hover { background: #843f15; }
 
 .loading { display: flex; justify-content: center; padding: 80px; }
 .spinner {
   width: 40px; height: 40px;
   border: 3px solid #f0e8e0;
-  border-top-color: #c97d4e;
+  border-top-color: #a2501f;
   border-radius: 50%;
   animation: spin .8s linear infinite;
 }
@@ -116,7 +116,7 @@
   gap: 8px;
   background: none;
   border: 1px solid #f0e8e0;
-  color: #888;
+  color: #6b5547;
   padding: 8px 16px;
   border-radius: 20px;
   font-size: 13px;
@@ -126,8 +126,8 @@
   white-space: nowrap;
 }
 .btn-back:hover {
-  border-color: #c97d4e;
-  color: #c97d4e;
+  border-color: #a2501f;
+  color: #a2501f;
 }
 
 /* favourites */

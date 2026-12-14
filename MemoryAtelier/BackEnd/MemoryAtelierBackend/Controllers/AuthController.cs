@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
@@ -26,6 +26,9 @@ public class AuthController(AuthService authService) : ControllerBase
         if (dto.Password.Length < 6)
             return BadRequest(new { message = "Password must be at least 6 characters." });
 
+        if (string.IsNullOrWhiteSpace(dto.VerificationToken))
+            return BadRequest(new { message = "Email verification is required." });
+
         var (result, error) = await authService.RegisterAsync(dto);
         if (result == null)
             return BadRequest(new { message = error });
@@ -40,11 +43,39 @@ public class AuthController(AuthService authService) : ControllerBase
             string.IsNullOrWhiteSpace(dto.Password))
             return BadRequest(new { message = "Email and password are required." });
 
-        var (result, error) = await authService.LoginAsync(dto);
+        var (result, codeRequired, error) = await authService.LoginAsync(dto);
+        if (codeRequired)
+            return Ok(new LoginCodeRequiredDto(true, dto.Email.Trim().ToLowerInvariant()));
         if (result == null)
             return Unauthorized(new { message = error });
 
         return Ok(result);
+    }
+
+    [HttpPost("signup/send-code")]
+    public async Task<IActionResult> SendSignupCode([FromBody] SendCodeDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Email) || !dto.Email.Contains('@'))
+            return BadRequest(new { message = "A valid email is required." });
+
+        var error = await authService.SendSignupCodeAsync(dto.Email);
+        if (error != null)
+            return BadRequest(new { message = error });
+
+        return Ok(new { message = "Code sent." });
+    }
+
+    [HttpPost("signup/verify-code")]
+    public async Task<IActionResult> VerifySignupCode([FromBody] VerifyCodeDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Code))
+            return BadRequest(new { message = "Email and code are required." });
+
+        var (token, error) = await authService.VerifySignupCodeAsync(dto.Email, dto.Code);
+        if (token == null)
+            return BadRequest(new { message = error });
+
+        return Ok(new VerificationTokenDto(token));
     }
 
     [HttpPost("forgot-password")]
