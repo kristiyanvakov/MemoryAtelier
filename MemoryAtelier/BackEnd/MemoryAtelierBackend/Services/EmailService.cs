@@ -227,7 +227,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
               <div style="max-width: 640px; margin: 0 auto; background: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 16px 40px rgba(44, 24, 16, 0.12);">
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
-                  <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">🔒 Паролата беше сменена</h1>
+                  <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">Паролата беше сменена</h1>
                   <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! Паролата на профила ви в Memory Atelier беше сменена на {{changedAt}} ч. (UTC).</p>
                 </div>
 
@@ -255,17 +255,31 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
             ? "Използвайте този код, за да потвърдите имейла си и да завършите регистрацията."
             : "Отдавна не сте влизали в профила си. Използвайте този код, за да потвърдите, че това сте вие.";
 
+        // One bordered cell per digit. A table keeps the boxes aligned in mail clients that ignore flexbox.
+        var digitCells = string.Concat(code.Select(d =>
+            $"<td style=\"width: 44px; height: 56px; border: 2px solid #c97d4e; border-radius: 12px; background: #fdf8f4; text-align: center; font-size: 28px; font-weight: 700; color: #2c1810;\">{E(d.ToString())}</td><td style=\"width: 8px;\"></td>"));
+
         var html = $$"""
             <!DOCTYPE html>
             <html lang="bg">
             <head><meta charset="utf-8"><title>Код за потвърждение</title></head>
             <body style="margin: 0; padding: 24px; background: #fdf8f4; font-family: Lato, Arial, sans-serif; color: #2c1810;">
-              <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 24px; padding: 32px;">
-                <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #a2501f;">Memory Atelier</div>
-                <p style="font-size: 16px; line-height: 1.6;">{{greeting}}</p>
-                <p style="font-size: 14px; color: #5e4639; line-height: 1.7;">{{reason}}</p>
-                <p style="text-align: center; font-size: 36px; font-weight: 700; letter-spacing: 8px; margin: 24px 0; color: #2c1810;">{{code}}</p>
-                <p style="font-size: 13px; color: #5e4639; line-height: 1.6;">Кодът е валиден 10 минути. Ако не сте го поискали, игнорирайте този имейл.</p>
+              <div style="max-width: 640px; margin: 0 auto; background: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 16px 40px rgba(44, 24, 16, 0.12);">
+                <div style="padding: 32px; background-color: #8a4a2a; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
+                  <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
+                  <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">Код за потвърждение</h1>
+                  <p style="margin: 0; font-size: 15px; line-height: 1.6;">{{greeting}}</p>
+                </div>
+
+                <div style="padding: 32px;">
+                  <p style="font-size: 14px; color: #5e4639; line-height: 1.7; margin: 0 0 24px;">{{reason}}</p>
+
+                  <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin: 0 auto 24px;">
+                    <tr>{{digitCells}}</tr>
+                  </table>
+
+                  <p style="font-size: 13px; color: #5e4639; line-height: 1.6; margin: 0;">Кодът е валиден 10 минути. Ако не сте го поискали, пишете ни на <a href="mailto:memoryatelier25@gmail.com" style="color: #8f4318;">memoryatelier25@gmail.com</a>.</p>
+                </div>
               </div>
             </body>
             </html>
@@ -308,7 +322,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
               <div style="max-width: 640px; margin: 0 auto; background: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 16px 40px rgba(44, 24, 16, 0.12);">
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
-                  <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">🔑 Възстановяване на паролата</h1>
+                  <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 28px;">Възстановяване на паролата</h1>
                   <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! Получихме заявка за смяна на паролата на профила ви.</p>
                 </div>
 
@@ -354,7 +368,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
         var message = new MimeMessage();
         message.From.Add(MailboxAddress.Parse(_settings.From));
         message.To.Add(MailboxAddress.Parse(_settings.AdminEmail));
-        message.Subject = $"🛒 Нова поръчка от {customerName}";
+        message.Subject = $"Нова поръчка от {customerName}";
 
         var builder = new BodyBuilder
         {
@@ -449,7 +463,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
               <div style="max-width: 640px; margin: 0 auto; background: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 16px 40px rgba(44, 24, 16, 0.12);">
                 <div style="padding: 32px; background: linear-gradient(135deg, #2c1810 0%, #c97d4e 100%); color: #fff8f3;">
                   <div style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85;">Memory Atelier</div>
-                  <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 30px;">📦 Поръчката е изпратена!</h1>
+                  <h1 style="margin: 12px 0 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 30px;">Поръчката е изпратена!</h1>
                   <p style="margin: 0; font-size: 15px; line-height: 1.6;">Здравейте, {{E(customerName)}}! Поръчка №{{orderRef}} е на път към вас.</p>
                 </div>
 
@@ -596,7 +610,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
 
     private static string BuildFinalShipmentSentHtml(string customerName, string orderRef, string productName, int quantity, bool isSplitRemainder)
     {
-        var heading = isSplitRemainder ? "📦 Втората пратка е изпратена!" : "📦 Пратката е изпратена!";
+        var heading = isSplitRemainder ? "Втората пратка е изпратена!" : "Пратката е изпратена!";
         var intro = isSplitRemainder
             ? $"Останалата част от поръчка №{orderRef} вече е на път към вас."
             : $"Поръчка №{orderRef} вече е на път към вас.";
@@ -722,7 +736,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
         {
             var shippedNow = Math.Clamp(item.ShippedNowQuantity ?? 0, 0, item.Quantity);
             var remaining = item.Quantity - shippedNow;
-            return $$"""<div style="margin-top: 6px; font-size: 12px; font-weight: 600; color: #c97d4e;">⚠ Разделена доставка: {{shippedNow}} бр. се изпращат сега, {{remaining}} бр. — с втора пратка.</div>""";
+            return $$"""<div style="margin-top: 6px; font-size: 12px; font-weight: 600; color: #c97d4e;">Разделена доставка: {{shippedNow}} бр. се изпращат сега, {{remaining}} бр. — с втора пратка.</div>""";
         }
 
         if (item.FulfillmentChoice == "Wait")
@@ -764,7 +778,7 @@ public class EmailService(IOptions<EmailSettings> emailOptions, IOptions<BankTra
 
         return """
             <div style="margin-top: 16px; padding: 14px 18px; background: rgba(255,255,255,0.16); border-radius: 14px; font-size: 13px; line-height: 1.6;">
-              ⚠ Част от продуктите в тази поръчка надвишават текущата наличност — вижте забележките при съответните продукти по-долу.
+              Част от продуктите в тази поръчка надвишават текущата наличност — вижте забележките при съответните продукти по-долу.
             </div>
             """;
     }
