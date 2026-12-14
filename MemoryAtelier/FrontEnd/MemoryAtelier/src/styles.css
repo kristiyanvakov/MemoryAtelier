@@ -15,6 +15,14 @@ html, body {
   margin: 0;
 }
 
+/* Много широк екран (браузър на ниско приближение, 4K/ултрауайд): мащабираме цялата страница,
+   вместо съдържанието да остане малка ивица с огромни празни полета встрани. */
+@media (min-width: 2200px) { body { zoom: 1.35; } }
+@media (min-width: 3000px) { body { zoom: 1.85; } }
+@media (min-width: 4000px) { body { zoom: 2.5; } }
+@media (min-width: 5400px) { body { zoom: 3.4; } }
+@media (min-width: 7000px) { body { zoom: 4.4; } }
+
 /* Google Picker inserts its dialog directly into <body> with z-index ~1000,
    which sits behind our admin modal (z-index 2000+) unless raised here. */
 .picker-dialog-bg {

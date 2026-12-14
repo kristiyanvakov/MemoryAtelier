@@ -535,7 +535,8 @@
 a.brand-name { text-decoration: none; }
 .hamburger { width: 44px; height: 44px; padding: 13px 10px; box-sizing: border-box; }
 .icon-btn { width: 44px; height: 44px; }
-.lang-switch { min-height: 44px; min-width: 44px; }
+.lang-switch { box-sizing: border-box; height: 44px; min-width: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.btn-primary.btn-signin-text { box-sizing: border-box; height: 44px; align-items: center; }
 .btn-signin-icon, .btn-logout-icon { min-width: 44px; min-height: 44px; }
 
 /* ── Лента „Добавено в количката“ ── */

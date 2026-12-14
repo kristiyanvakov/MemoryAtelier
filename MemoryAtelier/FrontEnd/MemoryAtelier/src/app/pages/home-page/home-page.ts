@@ -5,7 +5,7 @@ import { I18nService } from '../../services/i18n/i18n';
 import { SeoService } from '../../services/seo/seo';
 import { Category, Product } from '../../services/auth/auth-types';
 import { ProductCard } from '../../shared/product-card/product-card';
-import { MediumUrlPipe, ThumbUrlPipe } from '../../shared/thumb-url';
+import { MediumUrlPipe } from '../../shared/thumb-url';
 import { HeroImageService } from '../../services/hero-image/hero-image';
 import { groupVariants, productInIds, collectCategoryProducts, shortName } from '../../shared/shop-utils';
 
@@ -24,7 +24,7 @@ export interface HeroSlide {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink, ProductCard, ThumbUrlPipe, MediumUrlPipe],
+  imports: [RouterLink, ProductCard, MediumUrlPipe],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css'
 })
@@ -77,10 +77,24 @@ export class HomePage implements OnInit {
 
   readonly tiles = computed(() => {
     const products = this.catalog.products();
+    // до 3 различни снимки на категория; една и съща снимка не се повтаря в други категории
+    const used = new Set<string>();
     return this.rootCategories().map(cat => {
-      const inCat = collectCategoryProducts(cat, products);
-      const cover = inCat.find(p => p.stock > 0 && p.images.length) ?? inCat.find(p => p.images.length);
-      return { cat, count: inCat.length, image: cover?.images[0]?.imageUrl ?? '', product: cover?.images.length ? cover : null };
+      const inCat = collectCategoryProducts(cat, products).filter(p => p.images.length);
+      const ordered = [...inCat.filter(p => p.stock > 0), ...inCat.filter(p => p.stock <= 0)];
+      const picks: Product[] = [];
+      for (const p of ordered) {
+        const url = p.images[0].imageUrl;
+        if (used.has(url)) continue;
+        used.add(url);
+        picks.push(p);
+        if (picks.length === 3) break;
+      }
+      return {
+        cat,
+        count: collectCategoryProducts(cat, products).length,
+        product: picks[0] ?? null
+      };
     });
   });
 
@@ -136,11 +150,6 @@ export class HomePage implements OnInit {
 
   prev(): void { this.go(-1); this.startTimer(); }
   next(): void { this.go(1); this.startTimer(); }
-
-  togglePlay(): void {
-    this.playing.update(v => !v);
-    this.startTimer();
-  }
 
   /** Пауза, докато мишката е върху слайдшоуто или фокусът е в него. */
   hold(on: boolean): void {

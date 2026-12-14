@@ -1,5 +1,5 @@
 :host { display: block; }
-.shop { max-width: 1200px; margin: 0 auto; padding: 20px 24px 48px; font-family: 'Lato', sans-serif; color: #2c1810; }
+.shop { max-width: 1560px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 56px) 48px; font-family: 'Lato', sans-serif; color: #2c1810; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 .crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; color: #5e4639; margin-bottom: 6px; }
@@ -35,12 +35,12 @@
   border: 1.5px solid #cdb5a5; background: #fff; color: #2c1810; font: 700 14px 'Lato', sans-serif; cursor: pointer;
 }
 
-.filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+/* Десктоп: филтрите са в лява колона, резултатите — вдясно */
+.shop-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
+.shop-side { position: sticky; top: 84px; }
+.shop-bar { margin-bottom: 14px; }
+.filters { display: flex; flex-direction: column; gap: 14px; margin-bottom: 12px; }
 .field label { display: block; font-size: 13px; font-weight: 700; color: #4a362b; margin-bottom: 4px; }
-.field select {
-  width: 100%; min-height: 44px; padding: 0 10px; border: 1.5px solid #cdb5a5; border-radius: 10px;
-  background: #fff; color: #2c1810; font: 15px 'Lato', sans-serif;
-}
 
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
 .chip {
@@ -53,7 +53,7 @@
   font: 700 14px 'Lato', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 
-.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
 .skeleton { aspect-ratio: 3 / 4; border-radius: 16px; background: linear-gradient(90deg, #f3e7dd, #faf1ea, #f3e7dd); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
@@ -71,9 +71,12 @@
 
 @media (max-width: 900px) {
   .shop { padding: 14px 14px 40px; }
+  .shop-layout { display: block; }
+  .shop-side { position: static; max-height: none; overflow: visible; }
+  .shop-bar { margin-bottom: 10px; }
   .filters-toggle { display: inline-flex; align-items: center; gap: 6px; }
-  .filters { display: none; grid-template-columns: 1fr 1fr; }
-  .filters.open { display: grid; }
+  .filters { display: none; }
+  .filters.open { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .grid, .skeleton-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .shop-search { max-width: none; margin: 8px 0 10px; }
 }

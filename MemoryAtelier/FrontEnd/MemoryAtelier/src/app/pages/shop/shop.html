@@ -23,6 +23,8 @@
     </form>
   </header>
 
+  <div class="shop-layout">
+  <aside class="shop-side">
   <div class="shop-bar">
     <p class="shop-count" role="status" aria-live="polite">
       @if (catalog.loading()) { {{ i18n.t('shop.loading') }} }
@@ -37,42 +39,26 @@
 
   <div id="filters-panel" class="filters" [class.open]="filtersOpen()">
     <div class="field">
-      <label for="f-type">{{ i18n.t('shop.type') }}</label>
-      <select id="f-type" (change)="onSelect('type', $event)">
-        <option value="" [selected]="!selType()">{{ i18n.t('shop.all') }}</option>
-        @for (o of typeOptions(); track o.id) {
-          <option [value]="o.id" [selected]="selType() === o.id">{{ o.label }} ({{ o.count }})</option>
-        }
-      </select>
+      <label id="f-type-l">{{ i18n.t('shop.type') }}</label>
+      <app-custom-select labelId="f-type-l" [options]="typeItems()" [value]="selType()" (changed)="setValue('type', $event)" />
     </div>
     <div class="field">
-      <label for="f-occ">{{ i18n.t('shop.occasion') }}</label>
-      <select id="f-occ" (change)="onSelect('occasion', $event)">
-        <option value="" [selected]="!selOccasion()">{{ i18n.t('shop.all') }}</option>
-        @for (o of occasionOptions(); track o.id) {
-          <option [value]="o.id" [selected]="selOccasion() === o.id">{{ o.label }} ({{ o.count }})</option>
-        }
-      </select>
+      <label id="f-occ-l">{{ i18n.t('shop.occasion') }}</label>
+      <app-custom-select labelId="f-occ-l" [options]="occasionItems()" [value]="selOccasion()" (changed)="setValue('occasion', $event)" />
     </div>
     <div class="field">
-      <label for="f-price">{{ i18n.t('shop.price') }}</label>
-      <select id="f-price" (change)="onSelect('price', $event)">
-        <option value="" [selected]="!selPrice()">{{ i18n.t('shop.anyPrice') }}</option>
-        @for (b of priceOptions(); track b.id) {
-          <option [value]="b.id" [selected]="selPrice() === b.id">{{ priceLabel(b.id) }} ({{ b.count }})</option>
-        }
-      </select>
+      <label id="f-price-l">{{ i18n.t('shop.price') }}</label>
+      <app-custom-select labelId="f-price-l" [options]="priceItems()" [value]="selPrice()" (changed)="setValue('price', $event)" />
     </div>
     <div class="field">
-      <label for="f-sort">{{ i18n.t('shop.sortBy') }}</label>
-      <select id="f-sort" (change)="onSelect('sort', $event)">
-        @for (s of sorts; track s) {
-          <option [value]="s" [selected]="sort() === s">{{ sortLabel(s) }}</option>
-        }
-      </select>
+      <label id="f-sort-l">{{ i18n.t('shop.sortBy') }}</label>
+      <app-custom-select labelId="f-sort-l" [options]="sortItems()" [value]="sort()" (changed)="setValue('sort', $event)" />
     </div>
   </div>
 
+  </aside>
+
+  <div class="shop-main">
   @if (activeFilters().length) {
     <div class="chips" role="group" [attr.aria-label]="i18n.t('shop.activeFilters')">
       @for (f of activeFilters(); track f.key) {
@@ -123,4 +109,6 @@
       </ul>
     </section>
   }
+  </div>
+  </div>
 </div>

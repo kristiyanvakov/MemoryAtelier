@@ -6,6 +6,20 @@
       <h1 id="hero-title" class="hero-title">{{ i18n.t('home.hero.title') }}</h1>
       <p class="hero-sub">{{ i18n.t('home.hero.sub') }}</p>
       <a class="hero-cta" routerLink="/shop">{{ i18n.t('home.hero.cta') }}</a>
+
+      <nav class="hero-cats" aria-labelledby="cats-title">
+        <h2 id="cats-title" class="hero-cats-title">{{ i18n.t('home.categoriesTitle') }}</h2>
+        <ul class="cat-grid">
+          @for (tile of tiles(); track tile.cat.id) {
+            <li>
+              <a class="cat-tile" [routerLink]="['/shop']" [queryParams]="{ category: tile.cat.id }">
+                <span class="cat-name">{{ catName(tile.cat) }}</span>
+                @if (tile.count) { <span class="cat-count">{{ tile.count }} {{ i18n.t('common.products') }}</span> }
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
     </div>
     <div
       class="hero-slider"
@@ -55,31 +69,10 @@
               }
             </div>
             <button type="button" class="ctl" (click)="next()" [attr.aria-label]="i18n.t('home.slider.next')"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-            <button type="button" class="ctl" (click)="togglePlay()" [attr.aria-label]="playing() ? i18n.t('home.slider.pause') : i18n.t('home.slider.play')">
-              <i class="bi" [class.bi-pause-fill]="playing()" [class.bi-play-fill]="!playing()" aria-hidden="true"></i>
-            </button>
           </div>
         </div>
       }
     </div>
-  </section>
-
-  <!-- КАТЕГОРИИ -->
-  <section class="block" aria-labelledby="cats-title">
-    <h2 id="cats-title" class="block-title">{{ i18n.t('home.categoriesTitle') }}</h2>
-    <ul class="cat-grid">
-      @for (tile of tiles(); track tile.cat.id) {
-        <li>
-          <a class="cat-tile" [routerLink]="['/shop']" [queryParams]="{ category: tile.cat.id }">
-            <span class="cat-img">
-              @if (tile.image) { <img [src]="tile.image | thumbUrl" alt="" loading="lazy" decoding="async" width="320" height="320" /> }
-            </span>
-            <span class="cat-name">{{ catName(tile.cat) }}</span>
-            @if (tile.count) { <span class="cat-count">{{ tile.count }} {{ i18n.t('common.products') }}</span> }
-          </a>
-        </li>
-      }
-    </ul>
   </section>
 
   <!-- СЕЗОННА КОЛЕКЦИЯ / ПОДБРАНИ -->

@@ -7,6 +7,7 @@ import { ShopNavService } from '../../services/catalog/shop-nav';
 import { I18nService } from '../../services/i18n/i18n';
 import { SeoService } from '../../services/seo/seo';
 import { Category, Product } from '../../services/auth/auth-types';
+import { CustomSelect, SelectOption } from '../../shared/custom-select/custom-select';
 import { ProductCard } from '../../shared/product-card/product-card';
 import {
   FilterOption, ListingItem, PRICE_BUCKETS, categorySubtreeIds, findCategory, groupVariants, inBucket, productInIds
@@ -20,7 +21,7 @@ interface ActiveFilter { key: 'category' | 'type' | 'occasion' | 'price'; label:
 @Component({
   selector: 'app-shop',
   standalone: true,
-  imports: [RouterLink, ProductCard],
+  imports: [RouterLink, ProductCard, CustomSelect],
   templateUrl: './shop.html',
   styleUrl: './shop.css'
 })
@@ -228,8 +229,21 @@ export class Shop implements OnInit {
     });
   }
 
-  onSelect(key: 'type' | 'occasion' | 'price' | 'sort', event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+  readonly typeItems = computed<SelectOption[]>(() => [
+    { value: '', label: this.i18n.t('shop.all') },
+    ...this.typeOptions().map(o => ({ value: o.id, label: `${o.label} (${o.count})` }))
+  ]);
+  readonly occasionItems = computed<SelectOption[]>(() => [
+    { value: '', label: this.i18n.t('shop.all') },
+    ...this.occasionOptions().map(o => ({ value: o.id, label: `${o.label} (${o.count})` }))
+  ]);
+  readonly priceItems = computed<SelectOption[]>(() => [
+    { value: '', label: this.i18n.t('shop.anyPrice') },
+    ...this.priceOptions().map(b => ({ value: b.id, label: `${this.priceLabel(b.id)} (${b.count})` }))
+  ]);
+  readonly sortItems = computed<SelectOption[]>(() => this.sorts.map(s => ({ value: s, label: this.sortLabel(s) })));
+
+  setValue(key: 'type' | 'occasion' | 'price' | 'sort', value: string): void {
     this.setParams({ [key]: !value || (key === 'sort' && value === 'recommended') ? null : value });
   }
 
