@@ -27,7 +27,7 @@
       <!-- IMAGES -->
       <div class="pd-images">
         <div class="pd-main-img-wrap">
-          <img [src]="mainImage()" [alt]="displayName()" class="pd-main-img" fetchpriority="high" loading="eager" decoding="async" />
+          <img [src]="mainImage() | mediumUrl" [alt]="displayName()" class="pd-main-img" fetchpriority="high" loading="eager" decoding="async" (error)="onThumbError($event, mainImage())" />
           @if (product()!.stock === 0) {
             <div class="out-of-stock-overlay">{{ i18n.t('pd.outOfStockOverlay') }}</div>
           }
@@ -259,7 +259,6 @@
                 <img [src]="(p.images[0]?.imageUrl | thumbUrl) || 'https://placehold.co/300x240'" alt="" loading="lazy" decoding="async" (error)="onThumbError($event, p.images[0]?.imageUrl || 'https://placehold.co/300x240')" />
               </div>
               <div class="sugg-info">
-                <div class="sugg-cat">{{ categoryNames(p.categories) }}</div>
                 <div class="sugg-name">{{ shortNameOf(p) }}</div>
                 <div class="sugg-price">€{{ p.price.toFixed(2) }}</div>
               </div>

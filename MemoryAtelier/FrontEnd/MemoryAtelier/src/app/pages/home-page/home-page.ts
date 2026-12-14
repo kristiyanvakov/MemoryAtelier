@@ -1,19 +1,30 @@
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogService } from '../../services/catalog/catalog';
 import { I18nService } from '../../services/i18n/i18n';
 import { SeoService } from '../../services/seo/seo';
 import { Category, Product } from '../../services/auth/auth-types';
 import { ProductCard } from '../../shared/product-card/product-card';
-import { ThumbUrlPipe } from '../../shared/thumb-url';
-import { groupVariants, productInIds, collectCategoryProducts } from '../../shared/shop-utils';
+import { MediumUrlPipe, ThumbUrlPipe } from '../../shared/thumb-url';
+import { HeroImageService } from '../../services/hero-image/hero-image';
+import { groupVariants, productInIds, collectCategoryProducts, shortName } from '../../shared/shop-utils';
 
 const FEATURED_COUNT = 8;
+const SLIDE_INTERVAL_MS = 7000;
+const SWIPE_MIN_PX = 40;
+
+export interface HeroSlide {
+  src: string;
+  alt: string;
+  /** Подпис и връзка към продукта; липсва за снимки, качени от админ панела. */
+  name?: string;
+  link?: string[];
+}
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink, ProductCard, ThumbUrlPipe],
+  imports: [RouterLink, ProductCard, ThumbUrlPipe, MediumUrlPipe],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css'
 })
@@ -21,6 +32,45 @@ export class HomePage implements OnInit {
   readonly i18n = inject(I18nService);
   readonly catalog = inject(CatalogService);
   private readonly seo = inject(SeoService);
+  private readonly heroApi = inject(HeroImageService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  // ---- Слайдшоу ----
+  /** Снимки, качени от клиента в админ панела; когато има такива, те заместват подбраните по-долу. */
+  private readonly adminHero = signal<string[]>([]);
+  readonly current = signal(0);
+  /** Снимки с ширина > височина — на телефон се показват цели, портретните запълват рамката. */
+  readonly landscape = signal<ReadonlySet<string>>(new Set());
+  readonly currentIsLandscape = computed(() => {
+    const s = this.slides()[this.current()];
+    return !!s && this.landscape().has(s.src);
+  });
+  /** Автоматичното превключване е изключено, ако потребителят е поискал по-малко движение. */
+  readonly playing = signal(true);
+  private reducedMotion = false;
+  private hovering = false;
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private touchStartX: number | null = null;
+
+  readonly slides = computed<HeroSlide[]>(() => {
+    const own = this.adminHero();
+    if (own.length) return own.map(src => ({ src, alt: this.i18n.t('home.hero.alt') }));
+
+    const lang = this.i18n.lang();
+    const slides: HeroSlide[] = [{ src: 'hero-home.webp', alt: this.i18n.t('home.hero.alt') }];
+    // по една реална продуктова снимка от всяка категория — за разнообразие без нови снимки
+    for (const tile of this.tiles()) {
+      const p = tile.product;
+      if (!p || slides.length >= 4 || slides.some(s => s.src === p.images[0].imageUrl)) continue;
+      slides.push({
+        src: p.images[0].imageUrl,
+        alt: shortName(this.i18n.pick(p.name, p.nameEn), lang),
+        name: shortName(this.i18n.pick(p.name, p.nameEn), lang),
+        link: ['/product', p.id]
+      });
+    }
+    return slides;
+  });
 
   /** Четирите основни категории — в ясно обозначена решетка веднага под hero-то. */
   readonly rootCategories = computed(() => this.catalog.categories().filter(c => !c.isHidden));
@@ -30,7 +80,7 @@ export class HomePage implements OnInit {
     return this.rootCategories().map(cat => {
       const inCat = collectCategoryProducts(cat, products);
       const cover = inCat.find(p => p.stock > 0 && p.images.length) ?? inCat.find(p => p.images.length);
-      return { cat, count: inCat.length, image: cover?.images[0]?.imageUrl ?? '' };
+      return { cat, count: inCat.length, image: cover?.images[0]?.imageUrl ?? '', product: cover?.images.length ? cover : null };
     });
   });
 
@@ -49,6 +99,81 @@ export class HomePage implements OnInit {
   readonly typeLabel = (p: Product) =>
     this.catalog.filterOptions().types.find(t => productInIds(p, t.ids))?.label ?? '';
 
+  constructor() {
+    afterNextRender(() => {
+      this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (this.reducedMotion) this.playing.set(false);
+      this.startTimer();
+      // снимка, заредена преди хидратацията, не изпраща (load) — проверяваме вече готовите
+      document.querySelectorAll<HTMLImageElement>('.slide img').forEach((img, i) => {
+        const s = this.slides()[i];
+        if (s && img.complete && img.naturalWidth) this.markOrientation(img, s.src);
+      });
+    });
+    this.destroyRef.onDestroy(() => this.stopTimer());
+  }
+
+  private startTimer(): void {
+    this.stopTimer();
+    if (!this.playing() || this.hovering) return;
+    this.timer = setInterval(() => this.go(1), SLIDE_INTERVAL_MS);
+  }
+
+  private stopTimer(): void {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+  }
+
+  go(step: number): void {
+    const n = this.slides().length;
+    if (n < 2) return;
+    this.current.set((this.current() + step + n) % n);
+  }
+
+  goTo(i: number): void {
+    this.current.set(i);
+    this.startTimer(); // начало на новия интервал, за да не прескочи веднага
+  }
+
+  prev(): void { this.go(-1); this.startTimer(); }
+  next(): void { this.go(1); this.startTimer(); }
+
+  togglePlay(): void {
+    this.playing.update(v => !v);
+    this.startTimer();
+  }
+
+  /** Пауза, докато мишката е върху слайдшоуто или фокусът е в него. */
+  hold(on: boolean): void {
+    this.hovering = on;
+    if (on) this.stopTimer(); else this.startTimer();
+  }
+
+  onTouchStart(e: TouchEvent): void { this.touchStartX = e.touches[0]?.clientX ?? null; }
+
+  onTouchEnd(e: TouchEvent): void {
+    if (this.touchStartX === null) return;
+    const dx = (e.changedTouches[0]?.clientX ?? this.touchStartX) - this.touchStartX;
+    this.touchStartX = null;
+    if (Math.abs(dx) < SWIPE_MIN_PX) return;
+    if (dx < 0) this.next(); else this.prev();
+  }
+
+  onImgLoad(event: Event, src: string): void {
+    this.markOrientation(event.target as HTMLImageElement, src);
+  }
+
+  private markOrientation(el: HTMLImageElement, src: string): void {
+    if (el.naturalWidth > el.naturalHeight && !this.landscape().has(src)) {
+      this.landscape.update(s => new Set(s).add(src));
+    }
+  }
+
+  /** Липсващ -medium файл (стари снимки) — връщаме оригинала. */
+  onImgError(event: Event, original: string): void {
+    const el = event.target as HTMLImageElement;
+    if (el.src !== original && !el.src.endsWith(original)) el.src = original;
+  }
+
   ngOnInit(): void {
     this.seo.update({
       title: 'Memory Atelier — Ръчно изработени свещи, декор и подаръци',
@@ -58,6 +183,10 @@ export class HomePage implements OnInit {
       path: '/'
     });
     this.catalog.load();
+    this.heroApi.getAll().subscribe({
+      next: imgs => this.adminHero.set([...imgs].sort((a, b) => a.sortOrder - b.sortOrder).map(i => i.imageUrl)),
+      error: () => { /* без админ снимки — остават подбраните */ }
+    });
   }
 
   catName(c: Category): string {

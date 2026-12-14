@@ -10,7 +10,7 @@ import { HttpClient } from '@angular/common/http';
 import { I18nService } from '../../services/i18n/i18n';
 import { SeoService } from '../../services/seo/seo';
 import { environment } from '../../../environments/environment';
-import { ThumbUrlPipe } from '../../shared/thumb-url';
+import { MediumUrlPipe, ThumbUrlPipe } from '../../shared/thumb-url';
 import { CatalogService } from '../../services/catalog/catalog';
 import { ShopNavService } from '../../services/catalog/shop-nav';
 import { bodyDescription, extractFacts, shortName, variantLabel } from '../../shared/shop-utils';
@@ -26,7 +26,7 @@ export interface Review {
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, ThumbUrlPipe],
+  imports: [CommonModule, RouterLink, ThumbUrlPipe, MediumUrlPipe],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css'
 })

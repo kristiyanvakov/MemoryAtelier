@@ -7,13 +7,60 @@
       <p class="hero-sub">{{ i18n.t('home.hero.sub') }}</p>
       <a class="hero-cta" routerLink="/shop">{{ i18n.t('home.hero.cta') }}</a>
     </div>
-    <div class="hero-media">
-      <img
-        src="hero-home.webp"
-        width="1200" height="900"
-        [alt]="i18n.t('home.hero.alt')"
-        fetchpriority="high"
-        decoding="async" />
+    <div
+      class="hero-slider"
+      role="region"
+      aria-roledescription="carousel"
+      [attr.aria-label]="i18n.t('home.slider.label')"
+      (mouseenter)="hold(true)" (mouseleave)="hold(false)"
+      (focusin)="hold(true)" (focusout)="hold(false)"
+      (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+      <div class="hero-media" [class.is-landscape]="currentIsLandscape()" [attr.aria-live]="playing() ? 'off' : 'polite'">
+        @for (s of slides(); track s.src; let i = $index) {
+          <div
+            class="slide"
+            [class.active]="i === current()"
+            role="group"
+            aria-roledescription="slide"
+            [attr.aria-label]="(i + 1) + ' / ' + slides().length"
+            [attr.aria-hidden]="i === current() ? null : 'true'">
+            <img
+              [src]="s.src | mediumUrl"
+              width="1200" height="900"
+              [alt]="s.alt"
+              [attr.fetchpriority]="i === 0 ? 'high' : null"
+              [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+              decoding="async"
+              [class.landscape]="landscape().has(s.src)"
+              (load)="onImgLoad($event, s.src)"
+              (error)="onImgError($event, s.src)" />
+          </div>
+        }
+      </div>
+
+      @if (slides().length > 1) {
+        <div class="slider-bar">
+          @if (slides()[current()].link; as link) {
+            <a class="slide-caption" [routerLink]="link">{{ slides()[current()].name }}</a>
+          } @else {
+            <span class="slide-caption"></span>
+          }
+          <div class="slider-controls">
+            <button type="button" class="ctl" (click)="prev()" [attr.aria-label]="i18n.t('home.slider.prev')"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+            <div class="dots">
+              @for (s of slides(); track s.src; let i = $index) {
+                <button type="button" class="dot" [class.on]="i === current()" (click)="goTo(i)"
+                  [attr.aria-label]="i18n.t('home.slider.goTo') + ' ' + (i + 1) + ' / ' + slides().length"
+                  [attr.aria-current]="i === current() ? 'true' : null"></button>
+              }
+            </div>
+            <button type="button" class="ctl" (click)="next()" [attr.aria-label]="i18n.t('home.slider.next')"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="ctl" (click)="togglePlay()" [attr.aria-label]="playing() ? i18n.t('home.slider.pause') : i18n.t('home.slider.play')">
+              <i class="bi" [class.bi-pause-fill]="playing()" [class.bi-play-fill]="!playing()" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      }
     </div>
   </section>
 

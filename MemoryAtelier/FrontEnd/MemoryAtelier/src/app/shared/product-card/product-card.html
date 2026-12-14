@@ -17,7 +17,6 @@
   </a>
 
   <div class="pc-body">
-    @if (typeLabel()) { <div class="pc-type">{{ typeLabel() }}</div> }
     <h3 class="pc-name"><a [routerLink]="link()">{{ name() }}</a></h3>
     @if (detail()) { <div class="pc-detail" [class.pc-detail-alert]="!hasVariants()">{{ detail() }}</div> }
 

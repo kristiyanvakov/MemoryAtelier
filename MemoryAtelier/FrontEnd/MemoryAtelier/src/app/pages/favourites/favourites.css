@@ -47,7 +47,7 @@
   transform: translateY(-4px);
   box-shadow: 0 8px 32px rgba(201,125,78,.15);
 }
-.fav-img-wrap { position: relative; height: 220px; overflow: hidden; }
+.fav-img-wrap { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #f5ebe3; }
 .fav-img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
 .fav-card:hover .fav-img { transform: scale(1.05); }
 .btn-unfav {
@@ -68,7 +68,9 @@
 .fav-info { padding: 18px 20px; }
 .fav-name {
   font-family: 'Playfair Display', serif;
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
   color: #2c1810;
   margin-bottom: 14px;
 }

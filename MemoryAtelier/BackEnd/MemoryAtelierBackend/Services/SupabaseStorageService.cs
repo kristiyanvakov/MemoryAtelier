@@ -23,6 +23,9 @@ public class SupabaseStorageService(
     // Малка "-thumb" версия за решетки/миниатюри — Supabase-ият image-transformation endpoint (render/image)
     // се оказа недостъпен за проекта (403), затова генерираме статична миниатюра сами при качване.
     private const int ThumbnailMaxDimension = 480;
+    // Средна "-medium" версия за голямата снимка на продуктовата страница и слайдшоуто —
+    // достатъчно остра за кутията на снимката, но няколко пъти по-лека от оригинала.
+    private const int MediumMaxDimension = 1000;
     private const int WebpQuality = 80;
 
     public bool IsConfigured =>
@@ -39,9 +42,10 @@ public class SupabaseStorageService(
 
         await EnsureBucketExistsAsync(cancellationToken);
 
-        var (mainStream, thumbStream, contentType, extension) = await PrepareImageAsync(file, cancellationToken);
+        var (mainStream, thumbStream, mediumStream, contentType, extension) = await PrepareImageAsync(file, cancellationToken);
         using (mainStream)
         using (thumbStream)
+        using (mediumStream)
         {
             var objectPath = $"products/{DateTime.UtcNow:yyyy/MM}/{Guid.NewGuid()}{extension}";
             await UploadObjectAsync(_settings.StorageBucket, objectPath, mainStream, contentType, upsert: false, cancellationToken);
@@ -59,18 +63,30 @@ public class SupabaseStorageService(
                 }
             }
 
+            if (mediumStream != null)
+            {
+                try
+                {
+                    await UploadObjectAsync(_settings.StorageBucket, ToVariantPath(objectPath, "-medium"), mediumStream, contentType, upsert: false, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "Medium image upload failed for {ObjectPath}, continuing without it.", objectPath);
+                }
+            }
+
             return $"{_settings.ProjectUrl.TrimEnd('/')}/storage/v1/object/public/{_settings.StorageBucket}/{objectPath}";
         }
     }
 
     // GIF-овете (може да са анимирани) се качват непроменени, без миниатюра; всичко останало се
     // преоразмерява до MaxDimension и се пренакодира в WebP, плюс отделна ThumbnailMaxDimension "-thumb" версия.
-    private static async Task<(Stream MainStream, Stream? ThumbStream, string ContentType, string Extension)> PrepareImageAsync(
+    private static async Task<(Stream MainStream, Stream? ThumbStream, Stream? MediumStream, string ContentType, string Extension)> PrepareImageAsync(
         IFormFile file, CancellationToken cancellationToken)
     {
         if (file.ContentType == "image/gif")
         {
-            return (file.OpenReadStream(), null, file.ContentType, Path.GetExtension(file.FileName));
+            return (file.OpenReadStream(), null, null, file.ContentType, Path.GetExtension(file.FileName));
         }
 
         await using var source = file.OpenReadStream();
@@ -85,6 +101,15 @@ public class SupabaseStorageService(
         await thumbImage.SaveAsync(thumbOutput, new WebpEncoder { Quality = WebpQuality }, cancellationToken);
         thumbOutput.Position = 0;
 
+        using var mediumImage = image.Clone(x => x.Resize(new ResizeOptions
+        {
+            Mode = ResizeMode.Max,
+            Size = new Size(MediumMaxDimension, MediumMaxDimension)
+        }));
+        var mediumOutput = new MemoryStream();
+        await mediumImage.SaveAsync(mediumOutput, new WebpEncoder { Quality = WebpQuality }, cancellationToken);
+        mediumOutput.Position = 0;
+
         image.Mutate(x => x.Resize(new ResizeOptions
         {
             Mode = ResizeMode.Max,
@@ -94,7 +119,7 @@ public class SupabaseStorageService(
         var output = new MemoryStream();
         await image.SaveAsync(output, new WebpEncoder { Quality = WebpQuality }, cancellationToken);
         output.Position = 0;
-        return (output, thumbOutput, "image/webp", ".webp");
+        return (output, thumbOutput, mediumOutput, "image/webp", ".webp");
     }
 
     // Преоразмерява "на място" стари снимки, качени преди MaxDimension/WebP логиката по-горе — тегли текущия
@@ -153,6 +178,25 @@ public class SupabaseStorageService(
                 logger.LogWarning(ex, "Thumbnail generation/upload failed for {ObjectPath}", objectPath);
             }
 
+            // Същото за "-medium" версията — backfill за снимките, качени преди нея.
+            try
+            {
+                using var mediumImage = image.Clone(x => x.Resize(new ResizeOptions
+                {
+                    Mode = ResizeMode.Max,
+                    Size = new Size(MediumMaxDimension, MediumMaxDimension)
+                }));
+                using var mediumOutput = new MemoryStream();
+                if (format != null) await mediumImage.SaveAsync(mediumOutput, format, cancellationToken);
+                else await mediumImage.SaveAsync(mediumOutput, new WebpEncoder { Quality = WebpQuality }, cancellationToken);
+                mediumOutput.Position = 0;
+                await UploadObjectAsync(bucket, ToVariantPath(objectPath, "-medium"), mediumOutput, contentType, upsert: true, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Medium image generation/upload failed for {ObjectPath}", objectPath);
+            }
+
             if (!wasOversized)
             {
                 return ImageReprocessResult.AlreadyOptimized;
@@ -182,10 +226,12 @@ public class SupabaseStorageService(
         }
     }
 
-    private static string ToThumbnailPath(string objectPath)
+    private static string ToThumbnailPath(string objectPath) => ToVariantPath(objectPath, "-thumb");
+
+    private static string ToVariantPath(string objectPath, string suffix)
     {
         var dot = objectPath.LastIndexOf('.');
-        return dot == -1 ? objectPath + "-thumb" : objectPath[..dot] + "-thumb" + objectPath[dot..];
+        return dot == -1 ? objectPath + suffix : objectPath[..dot] + suffix + objectPath[dot..];
     }
 
     private async Task UploadObjectAsync(string bucket, string objectPath, Stream content, string contentType, bool upsert, CancellationToken cancellationToken)

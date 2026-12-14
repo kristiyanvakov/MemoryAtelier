@@ -13,7 +13,7 @@
 .pc-media {
   position: relative;
   display: block;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5;
   background: #f5ebe3;
   overflow: hidden;
 }
@@ -37,7 +37,7 @@
   margin-top: auto; padding-top: 10px;
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
 }
-.pc-price { font-size: 18px; font-weight: 700; color: #2c1810; }
+.pc-price { font-size: 18px; font-weight: 700; color: #a2501f; }
 .pc-btn {
   min-height: 44px; padding: 0 16px;
   display: inline-flex; align-items: center; justify-content: center;

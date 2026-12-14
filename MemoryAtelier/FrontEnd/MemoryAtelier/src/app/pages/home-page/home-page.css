@@ -21,9 +21,31 @@
   transition: background .15s, transform .15s;
 }
 .hero-cta:hover { background: #843f15; transform: translateY(-1px); }
-.hero-media { border-radius: 20px; overflow: hidden; background: #f0e2d6; box-shadow: 0 10px 34px rgba(44,24,16,.14); }
-/* снимката е 4:3 и се показва цялата — без изрязване на мобилно и десктоп */
-.hero-media img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+/* Слайдшоу: еднаква рамка 4:3 за всички снимки, продуктът се показва цял; контролите са под снимката */
+.hero-slider, .hero-text { min-width: 0; }
+.hero-media {
+  position: relative; aspect-ratio: 4 / 3;
+}
+.slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; }
+.slide.active { opacity: 1; visibility: visible; }
+/* рамката следва размера на снимката — без кремави полета встрани, независимо от пропорцията */
+.slide img {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: 100%;
+  border-radius: 20px; box-shadow: 0 10px 34px rgba(44,24,16,.14);
+}
+.slider-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; min-height: 44px; }
+.slide-caption { font-size: 15px; font-weight: 600; color: #8f4318; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+a.slide-caption:hover { text-decoration: underline; }
+.slider-controls { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.ctl {
+  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #e0d0c4; background: #fff; color: #2c1810;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; transition: border-color .15s, color .15s;
+}
+.ctl:hover { border-color: #a2501f; color: #a2501f; }
+.dots { display: flex; align-items: center; }
+.dot { width: 28px; height: 44px; background: transparent; border: none; padding: 0; cursor: pointer; position: relative; }
+.dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: #d8c3b4; transform: translate(-50%, -50%); transition: background .15s, transform .15s; }
+.dot.on::after { background: #a2501f; transform: translate(-50%, -50%) scale(1.3); }
 
 /* БЛОКОВЕ */
 .block { max-width: 1200px; margin: 0 auto; padding: 32px 24px 8px; }
@@ -44,7 +66,7 @@
   text-decoration: none; color: inherit; transition: box-shadow .2s, transform .2s;
 }
 .cat-tile:hover { box-shadow: 0 8px 26px rgba(44,24,16,.10); transform: translateY(-2px); }
-.cat-img { display: block; aspect-ratio: 4 / 3; background: #f5ebe3; overflow: hidden; }
+.cat-img { display: block; aspect-ratio: 4 / 5; background: #f5ebe3; overflow: hidden; }
 .cat-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cat-name { padding: 12px 14px 2px; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; line-height: 1.3; color: #2c1810; }
 .cat-count { padding: 0 14px 14px; font-size: 14px; color: #5e4639; }
@@ -61,6 +83,16 @@
   .hero { grid-template-columns: 1fr; gap: 24px; padding: 24px 16px 8px; }
   .hero-sub { font-size: 16px; margin-bottom: 20px; }
   .hero-cta { width: 100%; }
+  /* по-ниска рамка на телефон, за да остане категорийната решетка близо под слайдшоуто */
+  /* телефон: рамката е на цялата ширина; портретните снимки я запълват, широките се показват цели */
+  .hero-media { aspect-ratio: 4 / 5; max-height: 68vh; width: 100%; }
+  .slide img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+  .slide img.landscape { height: 100%; }
+  /* широка снимка — рамката се снижава до 4:3, за да няма празно място над и под нея */
+  .hero-media.is-landscape { aspect-ratio: 4 / 3; }
+  .slider-bar { justify-content: center; }
+  .slide-caption { width: 100%; justify-content: center; }
+  .slider-controls { margin: 0 auto; }
   .block { padding: 24px 16px 4px; }
   .cat-grid, .product-grid, .skeleton-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .cat-name { font-size: 16px; padding: 10px 12px 2px; }
@@ -68,5 +100,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
-  .cat-tile, .hero-cta { transition: none; }
+  .cat-tile, .hero-cta, .slide, .ctl, .dot::after { transition: none; }
 }
