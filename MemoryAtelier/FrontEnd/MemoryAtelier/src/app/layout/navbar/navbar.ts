@@ -173,7 +173,13 @@ export class Navbar implements OnInit, OnDestroy {
   clearSubcategory() { this.activeSubcategory.set(null); }
   toggleMobileMenu() { this.mobileMenuOpen.update(v => !v); }
   closeMobileMenu() { this.mobileMenuOpen.set(false); }
-  toggleMobileSearch() { this.mobileSearchOpen.update(v => !v); }
+  toggleMobileSearch() {
+    this.mobileSearchOpen.update(v => !v);
+    // The field is created by the @if, so focus it once Angular has rendered it.
+    if (this.mobileSearchOpen() && typeof document !== 'undefined') {
+      setTimeout(() => document.querySelector<HTMLInputElement>('.mobile-search-dropdown input[name="q"]')?.focus());
+    }
+  }
   closeMobileSearch() {
     this.mobileSearchOpen.set(false);
     this.searchSuggestionsOpen.set(false);

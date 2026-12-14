@@ -339,3 +339,8 @@
   .item-total { grid-area: total; align-self: center; min-width: 0; }
 }
 .btn-remove { color: #5e4639; }
+
+/* Бутоните и полето за количество са с еднаква височина, за да изглеждат като един контрол */
+.item-qty { gap: 8px; }
+.qty-value { width: 56px; height: 44px; font-size: 16px; border-radius: 10px; }
+.qty-btn { width: 44px; height: 44px; }

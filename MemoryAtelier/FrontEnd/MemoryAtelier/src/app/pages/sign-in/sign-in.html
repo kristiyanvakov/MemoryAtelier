@@ -44,7 +44,7 @@
           <label>{{ i18n.t('signin.passwordLabel') }}</label>
           <a class="forgot-link" routerLink="/forgot-password">{{ i18n.t('signin.forgotPassword') }}</a>
         </div>
-        <app-password-field [(ngModel)]="password" placeholder="••••••••" name="password"></app-password-field>
+        <app-password-field [(ngModel)]="password" placeholder="••••••••" name="password" (keydown.enter)="submit()"></app-password-field>
       </div>
     } @else {
       <div class="form-group">
