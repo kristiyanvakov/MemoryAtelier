@@ -92,33 +92,35 @@ public class SupabaseStorageService(
         await using var source = file.OpenReadStream();
         using var image = await Image.LoadAsync(source, cancellationToken);
 
-        using var thumbImage = image.Clone(x => x.Resize(new ResizeOptions
+        // Телефонните снимки носят ориентацията в EXIF; WebP кодирането я губи, затова я прилагаме преди преоразмеряване.
+        // Голямата версия се смалява първо, а medium и thumb се правят от нея — по-малък вход, по-малко работа за процесора.
+        image.Mutate(x => x.AutoOrient().Resize(new ResizeOptions
         {
             Mode = ResizeMode.Max,
-            Size = new Size(ThumbnailMaxDimension, ThumbnailMaxDimension)
+            Size = new Size(MaxDimension, MaxDimension)
         }));
-        var thumbOutput = new MemoryStream();
-        await thumbImage.SaveAsync(thumbOutput, new WebpEncoder { Quality = WebpQuality }, cancellationToken);
-        thumbOutput.Position = 0;
 
         using var mediumImage = image.Clone(x => x.Resize(new ResizeOptions
         {
             Mode = ResizeMode.Max,
             Size = new Size(MediumMaxDimension, MediumMaxDimension)
         }));
-        var mediumOutput = new MemoryStream();
-        await mediumImage.SaveAsync(mediumOutput, new WebpEncoder { Quality = WebpQuality }, cancellationToken);
-        mediumOutput.Position = 0;
-
-        image.Mutate(x => x.Resize(new ResizeOptions
+        using var thumbImage = mediumImage.Clone(x => x.Resize(new ResizeOptions
         {
             Mode = ResizeMode.Max,
-            Size = new Size(MaxDimension, MaxDimension)
+            Size = new Size(ThumbnailMaxDimension, ThumbnailMaxDimension)
         }));
 
+        var encoder = new WebpEncoder { Quality = WebpQuality };
         var output = new MemoryStream();
-        await image.SaveAsync(output, new WebpEncoder { Quality = WebpQuality }, cancellationToken);
+        var mediumOutput = new MemoryStream();
+        var thumbOutput = new MemoryStream();
+        await image.SaveAsync(output, encoder, cancellationToken);
+        await mediumImage.SaveAsync(mediumOutput, encoder, cancellationToken);
+        await thumbImage.SaveAsync(thumbOutput, encoder, cancellationToken);
         output.Position = 0;
+        mediumOutput.Position = 0;
+        thumbOutput.Position = 0;
         return (output, thumbOutput, mediumOutput, "image/webp", ".webp");
     }
 
@@ -244,6 +246,9 @@ public class SupabaseStorageService(
         using var request = new HttpRequestMessage(HttpMethod.Post, uploadUrl) { Content = streamContent };
         AddAuthHeaders(request.Headers);
         request.Headers.TryAddWithoutValidation("x-upsert", upsert ? "true" : "false");
+        // Новите файлове имат уникално (GUID) име и не се променят — браузърът и CDN-ът ги пазят една година.
+        // При upsert (презаписване на същия път) оставяме кратък срок, за да се види новата версия.
+        request.Headers.TryAddWithoutValidation("cache-control", upsert ? "max-age=3600" : "max-age=31536000");
 
         using var response = await httpClient.SendAsync(request, cancellationToken);
         if (!response.IsSuccessStatusCode)
