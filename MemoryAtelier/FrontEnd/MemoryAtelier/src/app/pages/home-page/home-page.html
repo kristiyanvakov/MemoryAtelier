@@ -75,20 +75,14 @@
     </div>
   </section>
 
-  <!-- СЕЗОННА КОЛЕКЦИЯ / ПОДБРАНИ -->
+  <!-- ПОДБОР ОТ ЦЯЛАТА КОЛЕКЦИЯ -->
   <section class="block" aria-labelledby="feat-title">
     <div class="block-head">
       <div>
-        <div class="block-kicker">{{ featured().season ? i18n.t('home.seasonKicker') : i18n.t('home.newKicker') }}</div>
-        <h2 id="feat-title" class="block-title">{{ featured().season ? featured().season!.label : i18n.t('home.newTitle') }}</h2>
+        <div class="block-kicker">{{ i18n.t('home.mixKicker') }}</div>
+        <h2 id="feat-title" class="block-title">{{ i18n.t('home.mixTitle') }}</h2>
       </div>
-      @if (featured().season) {
-        <a class="block-link" [routerLink]="['/shop']" [queryParams]="{ occasion: featured().season!.id }">
-          {{ i18n.t('home.seeAll') }} ({{ featured().total }})
-        </a>
-      } @else {
-        <a class="block-link" routerLink="/shop">{{ i18n.t('home.seeAll') }}</a>
-      }
+      <a class="block-link" routerLink="/shop">{{ i18n.t('home.seeAll') }} ({{ featured().total }})</a>
     </div>
 
     @if (catalog.loading()) {
@@ -105,5 +99,22 @@
       </div>
     }
   </section>
+
+  <!-- РЕДОВЕ ПО ВИД ПРОДУКТ -->
+  @if (!catalog.loading() && !catalog.failed()) {
+    @for (s of sections(); track s.id) {
+      <section class="block" [attr.aria-labelledby]="'sec-' + s.id">
+        <div class="block-head">
+          <h2 [id]="'sec-' + s.id" class="block-title">{{ s.label }}</h2>
+          <a class="block-link" [routerLink]="['/shop']" [queryParams]="{ type: s.id }">{{ i18n.t('home.seeAll') }} ({{ s.total }})</a>
+        </div>
+        <div class="product-grid">
+          @for (item of s.items; track item.product.id) {
+            <app-product-card [item]="item" [typeLabel]="typeLabel(item.product)" />
+          }
+        </div>
+      </section>
+    }
+  }
 
 </div>

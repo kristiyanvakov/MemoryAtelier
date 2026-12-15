@@ -9,7 +9,9 @@ import { MediumUrlPipe } from '../../shared/thumb-url';
 import { HeroImageService } from '../../services/hero-image/hero-image';
 import { groupVariants, productInIds, collectCategoryProducts, shortName } from '../../shared/shop-utils';
 
-const FEATURED_COUNT = 8;
+const FEATURED_COUNT = 12;
+const SECTION_COUNT = 6;
+const SECTION_MAX = 5;
 const SLIDE_INTERVAL_MS = 7000;
 const SWIPE_MIN_PX = 40;
 
@@ -98,16 +100,43 @@ export class HomePage implements OnInit {
     });
   });
 
-  /** Празнична колекция за текущия сезон; ако няма такава — най-новите продукти. */
+  /** Подбор от цялата колекция: по един продукт от всеки вид на ротация, наличните и най-новите първо. */
   readonly featured = computed(() => {
-    const season = this.catalog.seasonal();
     const all = this.catalog.products();
-    if (all.length === 0) return { season, items: [] as ReturnType<typeof groupVariants>, total: 0 };
-    const pool = season ? all.filter(p => productInIds(p, season.ids)) : [...all].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    // наличните първо, за да не започва витрината с изчерпани артикули
-    const sorted = [...pool].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
-    const grouped = groupVariants(sorted);
-    return { season, items: grouped.slice(0, FEATURED_COUNT), total: grouped.length };
+    const groupsIn = this.catalog.filterOptions().types;
+    if (all.length === 0) return { items: [] as ReturnType<typeof groupVariants>, total: 0 };
+    const byNewest = [...all].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || b.createdAt.localeCompare(a.createdAt));
+    const grouped = groupVariants(byNewest);
+    const buckets = groupsIn
+      .map(t => grouped.filter(g => productInIds(g.product, t.ids)))
+      .filter(l => l.length);
+    const picked: typeof grouped = [];
+    const seen = new Set<string>();
+    for (let round = 0; picked.length < FEATURED_COUNT && round < FEATURED_COUNT; round++) {
+      for (const list of buckets) {
+        const g = list[round];
+        if (g && !seen.has(g.product.id) && picked.length < FEATURED_COUNT) { seen.add(g.product.id); picked.push(g); }
+      }
+    }
+    return { items: picked, total: grouped.length };
+  });
+
+  /** Редове по вид продукт: най-големите видове, по няколко артикула и линк към целия вид. */
+  readonly sections = computed(() => {
+    const all = this.catalog.products();
+    if (all.length === 0) return [];
+    const shown = new Set(this.featured().items.map(g => g.product.id));
+    const byNewest = [...all].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0) || b.createdAt.localeCompare(a.createdAt));
+    const grouped = groupVariants(byNewest);
+    return this.catalog.filterOptions().types
+      .map(t => {
+        const list = grouped.filter(g => productInIds(g.product, t.ids));
+        const fresh = list.filter(g => !shown.has(g.product.id));
+        return { id: t.id, label: t.label, total: list.length, items: (fresh.length >= SECTION_COUNT ? fresh : list).slice(0, SECTION_COUNT) };
+      })
+      .filter(s => s.items.length >= 2)
+      .sort((a, b) => b.total - a.total)
+      .slice(0, SECTION_MAX);
   });
 
   readonly typeLabel = (p: Product) =>
