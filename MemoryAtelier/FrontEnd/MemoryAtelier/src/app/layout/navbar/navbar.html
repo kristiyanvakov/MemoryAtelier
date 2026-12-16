@@ -85,6 +85,7 @@
       <div class="search-wrap">
         <form class="search-form" (submit)="$event.preventDefault(); submitSearch(searchTerm())">
           <input
+            #desktopSearchInput
             type="text"
             class="search-input"
             [placeholder]="i18n.t('nav.searchPlaceholder')"
@@ -231,6 +232,7 @@
     <div class="mobile-search-dropdown-wrap">
       <form class="search-form mobile-search-dropdown" (submit)="$event.preventDefault(); submitSearch(searchTerm())">
         <input
+          #mobileSearchInput
           type="text"
           class="search-input"
           [placeholder]="i18n.t('nav.searchPlaceholder')"

@@ -25,6 +25,7 @@
         type="button"
         [class.active]="activePanel() === 'dashboard'"
         (click)="setActivePanel('dashboard')">
+        <i class="bi bi-speedometer2 sidebar-icon" aria-hidden="true"></i>
         <span class="sidebar-link-title">{{ i18n.t('admin.navDashboard') }}</span>
         <span class="sidebar-link-sub">{{ i18n.t('admin.navDashboardSub') }}</span>
       </button>
@@ -34,6 +35,7 @@
         type="button"
         [class.active]="activePanel() === 'management'"
         (click)="setActivePanel('management')">
+        <i class="bi bi-box-seam sidebar-icon" aria-hidden="true"></i>
         <span class="sidebar-link-title">{{ i18n.t('admin.navManagement') }}</span>
         <span class="sidebar-link-sub">{{ i18n.t('admin.navManagementSub') }}</span>
       </button>
@@ -43,6 +45,7 @@
         type="button"
         [class.active]="activePanel() === 'hero'"
         (click)="setActivePanel('hero')">
+        <i class="bi bi-images sidebar-icon" aria-hidden="true"></i>
         <span class="sidebar-link-title">{{ i18n.t('admin.navHero') }}</span>
         <span class="sidebar-link-sub">{{ i18n.t('admin.navHeroSub') }}</span>
       </button>
@@ -52,6 +55,7 @@
         type="button"
         [class.active]="activePanel() === 'contact'"
         (click)="setActivePanel('contact')">
+        <i class="bi bi-envelope sidebar-icon" aria-hidden="true"></i>
         <span class="sidebar-link-title">
           {{ i18n.t('admin.navContact') }}
           @if (pendingContactCount() > 0) {
@@ -66,6 +70,7 @@
         type="button"
         [class.active]="activePanel() === 'orders'"
         (click)="setActivePanel('orders')">
+        <i class="bi bi-bag-check sidebar-icon" aria-hidden="true"></i>
         <span class="sidebar-link-title">
           {{ i18n.t('admin.navOrders') }}
           @if (unseenOrdersCount() > 0) {
@@ -80,6 +85,7 @@
         type="button"
         [class.active]="activePanel() === 'trash'"
         (click)="setActivePanel('trash')">
+        <i class="bi bi-trash3 sidebar-icon" aria-hidden="true"></i>
         <span class="sidebar-link-title">{{ i18n.t('admin.navTrash') }}</span>
         <span class="sidebar-link-sub">{{ i18n.t('admin.navTrashSub') }}</span>
       </button>
@@ -187,6 +193,7 @@
                 <h3>{{ i18n.t('admin.chart.usersTitle') }}</h3>
                 <p>{{ i18n.t('admin.chart.usersSub') }}</p>
               </div>
+              <button type="button" class="btn-ghost" (click)="openNewUsers()">{{ i18n.pick('Виж потребителите', 'View users') }}</button>
             </div>
             <div class="chart-wrap">
               @if (chartsLoading()) {
@@ -199,14 +206,26 @@
         </section>
 
         <section class="table-card" id="low-stock-section">
-          <div class="panel-head">
+          <button type="button" class="panel-head panel-toggle" [attr.aria-expanded]="lowStockOpen()" (click)="lowStockOpen.set(!lowStockOpen())">
             <div>
               <h3>{{ i18n.t('admin.lowStock.title') }}</h3>
               <p>{{ i18n.t('admin.lowStock.subtitle') }}</p>
             </div>
-          </div>
+            <span class="toggle-end">
+              <span class="pt-count">{{ dashboardStats()?.lowStockProducts?.length ?? 0 }}</span>
+              <i class="bi" [class.bi-chevron-down]="!lowStockOpen()" [class.bi-chevron-up]="lowStockOpen()" aria-hidden="true"></i>
+            </span>
+          </button>
 
+          @if (lowStockOpen()) {
           @if (dashboardStats()?.lowStockProducts?.length) {
+            <div class="product-toolbar">
+              <div class="pt-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" class="input" [ngModel]="lowStockQuery()" (ngModelChange)="lowStockQuery.set($event)" [placeholder]="i18n.pick('Търси продукт по име…', 'Search products by name…')" [attr.aria-label]="i18n.pick('Търси продукт', 'Search products')" />
+              </div>
+              <span class="pt-count">{{ filteredLowStock().length }} {{ i18n.pick('продукта', 'products') }}</span>
+            </div>
             <div class="low-stock-table">
               <div class="table-head low-stock-grid">
                 <span>{{ i18n.t('admin.lowStock.colProduct') }}</span>
@@ -215,8 +234,8 @@
                 <span>{{ i18n.t('admin.lowStock.colEdit') }}</span>
               </div>
 
-              @for (product of dashboardStats()!.lowStockProducts; track trackByLowStock($index, product)) {
-                <div class="table-row low-stock-grid" [class.out-of-stock]="product.stock === 0">
+              @for (product of filteredLowStock(); track trackByLowStock($index, product)) {
+                <div class="table-row low-stock-grid" [class.out-of-stock]="product.stock === 0" [class.low-stock]="product.stock > 0">
                   <div class="product-cell">
                     <img
                       class="product-thumb"
@@ -228,8 +247,19 @@
                       <span class="product-meta">{{ product.stock === 0 ? i18n.t('admin.lowStock.outOfStock') : i18n.t('admin.lowStock.needsAttention') }}</span>
                     </div>
                   </div>
-                  <span class="category-chip">{{ categoryNames(product.categories) }}</span>
-                  <span class="stock-badge" [class.zero]="product.stock === 0">{{ product.stock }}</span>
+                  <div class="cat-tags">
+                    @for (name of categoryList(product.categories).slice(0, expandedLowCats().has(product.id) ? 99 : 2); track name) {
+                      <span class="cat-tag">{{ name }}</span>
+                    }
+                    @if (categoryList(product.categories).length > 2) {
+                      <button type="button" class="cat-more" [attr.aria-expanded]="expandedLowCats().has(product.id)" (click)="toggleLowCats(product.id)">
+                        {{ expandedLowCats().has(product.id) ? i18n.pick('Свий', 'Less') : '+' + (categoryList(product.categories).length - 2) }}
+                      </button>
+                    }
+                  </div>
+                  <span class="stock-badge" [class.zero]="product.stock === 0" [class.low]="product.stock > 0">
+                    {{ product.stock === 0 ? i18n.t('admin.lowStock.outOfStock') : product.stock }}
+                  </span>
                   <div class="stock-editor">
                     <input
                       class="stock-input"
@@ -254,6 +284,7 @@
               <p>{{ i18n.t('admin.lowStock.emptySub') }}</p>
             </div>
           }
+          }
         </section>
       }
     }
@@ -277,8 +308,17 @@
               <div class="spinner"></div>
             </div>
           } @else {
+            <div class="product-toolbar">
+              <div class="pt-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" class="input" [ngModel]="productQuery()" (ngModelChange)="productQuery.set($event)" [placeholder]="i18n.pick('Търси продукт по име…', 'Search products by name…')" [attr.aria-label]="i18n.pick('Търси продукт', 'Search products')" />
+              </div>
+              <span class="pt-count">{{ visibleProductCount() }} {{ i18n.pick('продукта', 'products') }}</span>
+              <button type="button" class="btn-ghost" (click)="collapseAllGroups()">{{ i18n.pick('Свий всички', 'Collapse all') }}</button>
+              <button type="button" class="btn-ghost" (click)="expandAllGroups()">{{ i18n.pick('Разгъни всички', 'Expand all') }}</button>
+            </div>
             <div class="sections">
-              @for (group of groupedProducts(); track group.category) {
+              @for (group of visibleGroups(); track group.category) {
                 <article class="section-card">
                   <div class="panel-head section-head collapsible" (click)="toggleGroupCollapse(group.category)">
                     <div>
@@ -299,7 +339,6 @@
                   <div class="product-table">
                     <div class="table-head product-grid">
                       <span>{{ i18n.t('admin.lowStock.colProduct') }}</span>
-                      <span>{{ i18n.t('admin.mgmt.colDescription') }}</span>
                       <span>{{ i18n.t('admin.mgmt.colPrice') }}</span>
                       <span>{{ i18n.t('admin.lowStock.colStock') }}</span>
                       <span>{{ i18n.t('admin.mgmt.colActions') }}</span>
@@ -328,7 +367,6 @@
                           </div>
                         </div>
 
-                        <span class="product-description" [title]="i18n.pick(product.description, product.descriptionEn)">{{ product.description ? truncate(i18n.pick(product.description, product.descriptionEn)) : i18n.t('admin.mgmt.noDescription') }}</span>
                         <span class="price">€{{ product.price.toFixed(2) }}</span>
                         <span class="stock-badge" [class.zero]="product.stock === 0" [class.low]="product.stock > 0 && product.stock < 5">
                           {{ product.stock }}
@@ -344,24 +382,30 @@
                               <path d="M4 20h4.75L19 9.75 14.25 5 4 15.25V20zm12.06-16.56L18.8 6.2a1.5 1.5 0 0 1 0 2.12l-1.38 1.38-4.74-4.75 1.38-1.37a1.5 1.5 0 0 1 2.12 0z"/>
                             </svg>
                           </button>
-                          <button
-                            class="icon-button icon-button-edit"
-                            type="button"
-                            [attr.aria-label]="product.isHidden ? i18n.t('admin.mgmt.showProduct') : i18n.t('admin.mgmt.hideProduct')"
-                            [title]="product.isHidden ? i18n.t('admin.mgmt.showProduct') : i18n.t('admin.mgmt.hideProduct')"
-                            (click)="toggleProductHidden(product)">
-                            <i class="bi" [class.bi-eye]="product.isHidden" [class.bi-eye-slash]="!product.isHidden"></i>
-                          </button>
-                          <button
-                            class="icon-button icon-button-delete"
-                            type="button"
-                            [attr.aria-label]="i18n.t('admin.mgmt.deleteProduct')"
-                            [title]="i18n.t('admin.mgmt.deleteProduct')"
-                            (click)="confirmDelete(product.id)">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 7h2v8h-2v-8zm4 0h2v8h-2v-8zM7 8h10l-1 12H8L7 8z"/>
-                            </svg>
-                          </button>
+                          <div class="row-menu-wrap">
+                            <button
+                              class="icon-button icon-button-edit"
+                              type="button"
+                              aria-haspopup="menu"
+                              [attr.aria-expanded]="rowMenuId() === product.id"
+                              [attr.aria-label]="i18n.pick('Още действия', 'More actions')"
+                              [title]="i18n.pick('Още действия', 'More actions')"
+                              (click)="toggleRowMenu(product.id, $event)">
+                              <i class="bi bi-three-dots" aria-hidden="true"></i>
+                            </button>
+                            @if (rowMenuId() === product.id) {
+                              <div class="row-menu" role="menu" (click)="$event.stopPropagation()">
+                                <button type="button" role="menuitem" (click)="toggleProductHidden(product); closeRowMenu()">
+                                  <i class="bi" [class.bi-eye]="product.isHidden" [class.bi-eye-slash]="!product.isHidden" aria-hidden="true"></i>
+                                  {{ product.isHidden ? i18n.t('admin.mgmt.showProduct') : i18n.t('admin.mgmt.hideProduct') }}
+                                </button>
+                                <button type="button" role="menuitem" class="danger" (click)="confirmDelete(product.id); closeRowMenu()">
+                                  <i class="bi bi-trash3" aria-hidden="true"></i>
+                                  {{ i18n.t('admin.mgmt.deleteProduct') }}
+                                </button>
+                              </div>
+                            }
+                          </div>
                         </div>
                       </div>
 
@@ -385,12 +429,14 @@
 
         <aside class="management-side" (click)="closeAllCategoryDropdowns()">
           <article class="section-card">
-            <div class="panel-head">
+            <button type="button" class="panel-head panel-toggle" [attr.aria-expanded]="newSectionOpen()" (click)="newSectionOpen.set(!newSectionOpen())">
               <div>
                 <h3>{{ i18n.t('admin.newSection.title') }}</h3>
                 <p>{{ i18n.t('admin.newSection.subtitle') }}</p>
               </div>
-            </div>
+              <i class="bi" [class.bi-plus-lg]="!newSectionOpen()" [class.bi-dash-lg]="newSectionOpen()" aria-hidden="true"></i>
+            </button>
+            @if (newSectionOpen()) {
 
             <div class="form-group">
               <label for="sectionName">{{ i18n.t('admin.newSection.nameLabel') }}</label>
@@ -437,6 +483,7 @@
             </div>
 
             <button class="btn-primary full-width" type="button" (click)="addSection()">{{ i18n.t('admin.newSection.addBtn') }}</button>
+            }
           </article>
 
           <article class="section-card">
@@ -1079,6 +1126,40 @@
   </div>
 }
 
+@if (newUsersOpen()) {
+  <div class="modal-overlay" (click)="closeNewUsers()">
+    <div class="pm-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3>{{ i18n.t('admin.chart.usersTitle') }}</h3>
+          <p>{{ i18n.t('admin.chart.usersSub') }} · {{ newUsers().length }}</p>
+        </div>
+        <button class="modal-close" type="button" (click)="closeNewUsers()">×</button>
+      </div>
+      <div class="modal-body">
+        @if (newUsersLoading()) {
+          <div class="chart-placeholder">{{ i18n.t('admin.chart.loading') }}</div>
+        } @else if (!newUsers().length) {
+          <p>{{ i18n.pick('Няма нови потребители през този период.', 'No new users in this period.') }}</p>
+        } @else {
+          <ul class="new-users-list">
+            @for (u of newUsers(); track u.id) {
+              <li>
+                <div class="nu-avatar">{{ (u.name || u.email).charAt(0).toUpperCase() }}</div>
+                <div class="nu-info">
+                  <strong>{{ u.name || '—' }}</strong>
+                  <span>{{ u.email }}</span>
+                </div>
+                <time class="nu-date">{{ u.createdAt | date:'d MMM y, HH:mm' }}</time>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  </div>
+}
+
 @if (selectedContactMessage(); as msg) {
   <div class="modal-overlay" (click)="closeContactMessage()">
     <div class="pm-modal" (click)="$event.stopPropagation()">
@@ -1159,6 +1240,10 @@
               <strong>{{ order.deliveryMethod === 'SpeedyOffice' ? i18n.t('checkout.deliveryMethodSpeedy') : i18n.t('checkout.deliveryMethodAddress') }}</strong>
               <span class="email-meta">{{ order.deliveryAddress }}</span>
               <span class="email-meta">{{ order.deliveryPhone }}</span>
+            </div>
+            <div class="email-box">
+              <span class="email-box-label">{{ i18n.t('checkout.paymentLabel') }}</span>
+              <strong>{{ order.paymentMethod === 'BankTransfer' ? i18n.t('checkout.bankTransferValue') : i18n.t('checkout.paymentValue') }}</strong>
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import {
   ElementRef,
   OnInit,
   ViewChild,
+  HostListener,
   computed,
   inject,
   signal
@@ -64,6 +65,13 @@ interface RevenueByMonthItem {
 interface SalesByCategoryItem {
   category: string;
   count: number;
+}
+
+interface NewUserItem {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: string;
 }
 
 interface NewUsersByWeekItem {
@@ -134,6 +142,55 @@ export class Admin implements OnInit, AfterViewInit {
   categoryDraft = { name: '', nameEn: '', description: '', descriptionEn: '', parentId: '' };
   expandedCategoryIds = signal<Set<string>>(new Set());
   collapsedGroups = signal<Set<string>>(new Set());
+  productQuery = signal('');
+  lowStockQuery = signal('');
+  lowStockOpen = signal(true);
+  expandedLowCats = signal<Set<string>>(new Set());
+  newUsersOpen = signal(false);
+  newUsersLoading = signal(false);
+  newUsers = signal<NewUserItem[]>([]);
+
+  /** Продуктите с ниска наличност след търсене по име. */
+  readonly filteredLowStock = computed(() => {
+    const q = this.lowStockQuery().trim().toLowerCase();
+    const list = this.dashboardStats()?.lowStockProducts ?? [];
+    return q ? list.filter(p => `${p.name} ${p.nameEn ?? ''}`.toLowerCase().includes(q)) : list;
+  });
+
+  toggleLowCats(id: string): void {
+    this.expandedLowCats.update(s => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
+
+  openNewUsers(): void {
+    this.newUsersOpen.set(true);
+    this.newUsersLoading.set(true);
+    this.http.get<NewUserItem[]>(`${this.dashboardApi}/new-users`).subscribe({
+      next: data => { this.newUsers.set(data); this.newUsersLoading.set(false); },
+      error: () => { this.newUsers.set([]); this.newUsersLoading.set(false); }
+    });
+  }
+
+  closeNewUsers(): void {
+    this.newUsersOpen.set(false);
+  }
+  newSectionOpen = signal(false);
+  rowMenuId = signal<string | null>(null);
+  private groupsInitialised = false;
+
+  /** Групите след търсене по име; при търсене всички съвпадения са разгънати. */
+  readonly visibleGroups = computed(() => {
+    const q = this.productQuery().trim().toLowerCase();
+    const groups = this.groupedProducts();
+    if (!q) return groups;
+    return groups
+      .map(g => ({ ...g, items: g.items.filter(p => `${p.name} ${p.nameEn ?? ''}`.toLowerCase().includes(q)) }))
+      .filter(g => g.items.length);
+  });
+  readonly visibleProductCount = computed(() => new Set(this.visibleGroups().flatMap(g => g.items.map(p => p.id))).size);
   sectionDeleteConfirmId = signal<string | null>(null);
   openSectionMenuId = signal<string | null>(null);
 
@@ -312,6 +369,7 @@ export class Admin implements OnInit, AfterViewInit {
   }
 
   goToLowStock(): void {
+    this.lowStockOpen.set(true);
     this.setActivePanel('dashboard');
     window.setTimeout(() => {
       document.getElementById('low-stock-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -371,13 +429,23 @@ export class Admin implements OnInit, AfterViewInit {
       });
     });
 
-    this.groupedProducts.set(
-      Array.from(map.entries()).map(([category, { categoryEn, items }]) => ({ category, categoryEn, items }))
-    );
+    const groups = Array.from(map.entries()).map(([category, { categoryEn, items }]) => ({ category, categoryEn, items }));
+    this.groupedProducts.set(groups);
+    // при първо зареждане списъкът е свит (само първата секция е отворена), за да не е една безкрайна страница
+    if (!this.groupsInitialised && groups.length) {
+      this.groupsInitialised = true;
+      this.collapsedGroups.set(new Set(groups.slice(1).map(g => g.category)));
+    }
   }
 
   groupLabel(group: { category: string; categoryEn: string | null }): string {
     return this.i18n.pick(group.category, group.categoryEn);
+  }
+
+  categoryList(categories: CategoryRef[]): string[] {
+    return categories.length
+      ? categories.map(c => this.i18n.pick(c.name, c.nameEn))
+      : [this.i18n.t('admin.noCategory')];
   }
 
   categoryNames(categories: CategoryRef[]): string {
@@ -1256,7 +1324,34 @@ export class Admin implements OnInit, AfterViewInit {
   }
 
   isGroupCollapsed(category: string): boolean {
-    return this.collapsedGroups().has(category);
+    return !this.productQuery().trim() && this.collapsedGroups().has(category);
+  }
+
+  collapseAllGroups(): void {
+    this.collapsedGroups.set(new Set(this.groupedProducts().map(g => g.category)));
+  }
+
+  expandAllGroups(): void {
+    this.collapsedGroups.set(new Set());
+  }
+
+  toggleRowMenu(id: string, e: Event): void {
+    e.stopPropagation();
+    this.rowMenuId.set(this.rowMenuId() === id ? null : id);
+  }
+
+  closeRowMenu(): void {
+    this.rowMenuId.set(null);
+  }
+
+  @HostListener('document:click')
+  onDocClick(): void {
+    if (this.rowMenuId()) this.rowMenuId.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEsc(): void {
+    this.closeRowMenu();
   }
 
   saveEditCategory(id: string): void {

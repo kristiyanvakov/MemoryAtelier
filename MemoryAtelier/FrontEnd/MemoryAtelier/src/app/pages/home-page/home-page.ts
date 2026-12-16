@@ -166,10 +166,10 @@ export class HomePage implements OnInit {
   budgetLabel(id: string): string {
     const e = this.i18n.t('shop.euro');
     switch (id) {
-      case 'lt2': return `${this.i18n.t('shop.priceUpTo')} 2 ${e}`;
+      case 'lt2': return this.i18n.pick(`Под 2 ${e}`, `Under ${e}2`);
       case '2-5': return `2 – 5 ${e}`;
       case '5-10': return `5 – 10 ${e}`;
-      default: return `${this.i18n.t('shop.priceOver')} 10 ${e}`;
+      default: return this.i18n.pick(`10 ${e} и нагоре`, `${e}10 and up`);
     }
   }
 

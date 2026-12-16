@@ -1,4 +1,5 @@
 import { Component, ElementRef, OnInit, ViewChild, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -33,8 +34,6 @@ export class Shop implements OnInit {
   private readonly seo = inject(SeoService);
   private readonly nav = inject(ShopNavService);
 
-  @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
-
   /** Филтрите/търсенето живеят в URL-а: работи бутонът "назад", линковете се споделят, резултатите се възстановяват. */
   private readonly params = toSignal(this.route.queryParamMap.pipe(map(p => ({
     q: (p.get('q') ?? '').trim(),
@@ -42,6 +41,8 @@ export class Shop implements OnInit {
     type: p.get('type') ?? '',
     occasion: p.get('occasion') ?? '',
     price: p.get('price') ?? '',
+    min: p.get('min') ?? '',
+    max: p.get('max') ?? '',
     sort: (SORTS.includes(p.get('sort') as SortKey) ? p.get('sort') : 'recommended') as SortKey
   }))), { requireSync: true });
 
@@ -50,9 +51,15 @@ export class Shop implements OnInit {
   readonly selType = computed(() => this.params().type);
   readonly selOccasion = computed(() => this.params().occasion);
   readonly selPrice = computed(() => this.params().price);
+  readonly selMin = computed(() => this.params().min);
+  readonly selMax = computed(() => this.params().max);
   readonly selCategory = computed(() => this.params().category);
 
-  readonly filtersOpen = signal(false);
+  private readonly doc = inject(DOCUMENT);
+  /** Мобилният панел отдолу: филтри или подредба. */
+  readonly sheet = signal<'filters' | 'sort' | null>(null);
+  private opener: HTMLElement | null = null;
+  @ViewChild('sheetEl') sheetEl?: ElementRef<HTMLElement>;
   readonly sorts = SORTS;
   readonly priceBuckets = PRICE_BUCKETS;
 
@@ -118,8 +125,11 @@ export class Shop implements OnInit {
     const t = skip === 'type' ? undefined : this.option(this.options().types, this.selType());
     const o = skip === 'occasion' ? undefined : this.option(this.options().occasions, this.selOccasion());
     const price = skip === 'price' ? '' : this.selPrice();
+    const min = skip === 'price' ? NaN : parseFloat(this.selMin());
+    const max = skip === 'price' ? NaN : parseFloat(this.selMax());
     return list.filter(p =>
-      (!t || productInIds(p, t.ids)) && (!o || productInIds(p, o.ids)) && (!price || inBucket(p.price, price))
+      (!t || productInIds(p, t.ids)) && (!o || productInIds(p, o.ids)) && (!price || inBucket(p.price, price)) &&
+      (isNaN(min) || p.price >= min) && (isNaN(max) || p.price <= max)
     );
   }
 
@@ -146,12 +156,6 @@ export class Shop implements OnInit {
   }
   readonly typeOptions = computed(() => this.facet(this.options().types, this.selType(), 'type'));
   readonly occasionOptions = computed(() => this.facet(this.options().occasions, this.selOccasion(), 'occasion'));
-  readonly priceOptions = computed(() => {
-    const pool = this.apply(this.base().list, 'price');
-    return PRICE_BUCKETS
-      .map(b => ({ id: b.id, count: groupVariants(pool.filter(p => inBucket(p.price, b.id))).length }))
-      .filter(b => b.count > 0 || b.id === this.selPrice());
-  });
 
   readonly activeFilters = computed<ActiveFilter[]>(() => {
     const out: ActiveFilter[] = [];
@@ -162,9 +166,10 @@ export class Shop implements OnInit {
     const o = this.option(this.options().occasions, this.selOccasion());
     if (o) out.push({ key: 'occasion', label: o.label });
     if (this.selPrice()) out.push({ key: 'price', label: this.priceLabel(this.selPrice()) });
+    else if (this.selMin() || this.selMax()) out.push({ key: 'price', label: this.rangeLabel() });
     return out;
   });
-  readonly hasRefinements = computed(() => !!(this.selType() || this.selOccasion() || this.selPrice()));
+  readonly hasRefinements = computed(() => !!(this.selType() || this.selOccasion() || this.selPrice() || this.selMin() || this.selMax()));
   readonly activeCount = computed(() => this.activeFilters().filter(f => f.key !== 'category').length);
 
   readonly title = computed(() => {
@@ -172,7 +177,9 @@ export class Shop implements OnInit {
     const cat = this.category();
     if (cat) return this.i18n.pick(cat.name, cat.nameEn);
     const o = this.option(this.options().occasions, this.selOccasion());
-    if (o && !this.selType() && !this.selPrice()) return o.label;
+    const t = this.option(this.options().types, this.selType());
+    if (o && !t && !this.selPrice()) return o.label;
+    if (t && !o && !this.selPrice()) return t.label;
     return this.i18n.t('shop.allProducts');
   });
 
@@ -197,6 +204,8 @@ export class Shop implements OnInit {
         if (p.type) queryParams['type'] = p.type;
         if (p.occasion) queryParams['occasion'] = p.occasion;
         if (p.price) queryParams['price'] = p.price;
+        if (p.min) queryParams['min'] = p.min;
+        if (p.max) queryParams['max'] = p.max;
         if (p.sort !== 'recommended') queryParams['sort'] = p.sort;
         this.nav.lastResultsUrl.set(this.router.serializeUrl(this.router.createUrlTree(['/shop'], { queryParams })));
       });
@@ -237,42 +246,79 @@ export class Shop implements OnInit {
     { value: '', label: this.i18n.t('shop.all') },
     ...this.occasionOptions().map(o => ({ value: o.id, label: `${o.label} (${o.count})` }))
   ]);
-  readonly priceItems = computed<SelectOption[]>(() => [
-    { value: '', label: this.i18n.t('shop.anyPrice') },
-    ...this.priceOptions().map(b => ({ value: b.id, label: `${this.priceLabel(b.id)} (${b.count})` }))
-  ]);
   readonly sortItems = computed<SelectOption[]>(() => this.sorts.map(s => ({ value: s, label: this.sortLabel(s) })));
+
+  /** Цена „от – до“, въведена ръчно; празно поле = без ограничение. */
+  setRange(minRaw: string, maxRaw: string): void {
+    const num = (s: string) => { const n = parseFloat(s.replace(',', '.')); return isFinite(n) && n >= 0 ? n : NaN; };
+    let min = num(minRaw), max = num(maxRaw);
+    if (!isNaN(min) && !isNaN(max) && min > max) [min, max] = [max, min];
+    this.setParams({ price: null, min: isNaN(min) ? null : String(min), max: isNaN(max) ? null : String(max) });
+  }
+
+  rangeLabel(): string {
+    const e = this.i18n.t('shop.euro');
+    const min = this.selMin(), max = this.selMax();
+    if (min && max) return `${min} – ${max} ${e}`;
+    return min ? this.i18n.pick(`От ${min} ${e}`, `From ${min} ${e}`) : this.i18n.pick(`До ${max} ${e}`, `Up to ${max} ${e}`);
+  }
 
   setValue(key: 'type' | 'occasion' | 'price' | 'sort', value: string): void {
     this.setParams({ [key]: !value || (key === 'sort' && value === 'recommended') ? null : value });
   }
 
   removeFilter(key: ActiveFilter['key']): void {
-    this.setParams({ [key]: null });
+    this.setParams(key === 'price' ? { price: null, min: null, max: null } : { [key]: null });
   }
 
   clearFilters(): void {
-    this.setParams({ type: null, occasion: null, price: null });
+    this.setParams({ type: null, occasion: null, price: null, min: null, max: null });
   }
 
-  submitSearch(value: string): void {
-    const q = value.trim();
-    // нова дума = ново търсене в целия магазин (филтрите на предишното не остават)
-    this.router.navigate(['/shop'], { queryParams: q ? { q } : {} });
+  readonly categoryName = computed(() => {
+    const c = this.category();
+    return c ? this.i18n.pick(c.name, c.nameEn) : '';
+  });
+
+  // ---- Панел отдолу (мобилно) ----
+
+  openSheet(kind: 'filters' | 'sort'): void {
+    this.opener = this.doc.activeElement as HTMLElement | null;
+    this.sheet.set(kind);
+    this.doc.body.style.overflow = 'hidden';
+    setTimeout(() => this.sheetEl?.nativeElement.focus());
+  }
+
+  closeSheet(): void {
+    this.sheet.set(null);
+    this.doc.body.style.overflow = '';
+    this.opener?.focus();
+  }
+
+  onSheetKey(e: KeyboardEvent): void {
+    if (e.key === 'Escape') { e.preventDefault(); this.closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    const root = this.sheetEl?.nativeElement;
+    if (!root) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('button, a[href], [tabindex="0"]')).filter(el => !el.hasAttribute('disabled'));
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    const active = this.doc.activeElement;
+    if (e.shiftKey && (active === first || active === root)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
   }
 
   focusSearch(): void {
-    this.searchInput?.nativeElement.focus();
-    this.searchInput?.nativeElement.select();
+    this.nav.searchEditRequested.next();
   }
 
   priceLabel(id: string): string {
     const e = this.i18n.t('shop.euro');
     switch (id) {
-      case 'lt2': return `${this.i18n.t('shop.priceUpTo')} 2 ${e}`;
+      case 'lt2': return this.i18n.pick(`Под 2 ${e}`, `Under ${e}2`);
       case '2-5': return `2 – 5 ${e}`;
       case '5-10': return `5 – 10 ${e}`;
-      default: return `${this.i18n.t('shop.priceOver')} 10 ${e}`;
+      default: return this.i18n.pick(`10 ${e} и нагоре`, `${e}10 and up`);
     }
   }
 

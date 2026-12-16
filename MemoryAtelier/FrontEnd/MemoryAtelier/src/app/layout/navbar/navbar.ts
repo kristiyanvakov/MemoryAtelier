@@ -1,11 +1,13 @@
-import { Component, OnDestroy, OnInit, afterNextRender, computed, effect, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, afterNextRender, computed, effect, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Footer } from '../footer/footer';
 import { AuthService } from '../../services/auth/auth';
 import { CartService } from '../../services/cartService/cartService';
 import { FavouritesService } from '../../services/favourites/favourites';
 import { CategoryService } from '../../services/category/category';
+import { ShopNavService } from '../../services/catalog/shop-nav';
 import { ProductService } from '../../services/product/product';
 import { Category, Product } from '../../services/auth/auth-types';
 import { I18nService } from '../../services/i18n/i18n';
@@ -43,6 +45,8 @@ export class Navbar implements OnInit, OnDestroy {
 
   searchTerm = signal('');
   searchSuggestionsOpen = signal(false);
+  private readonly desktopSearchInput = viewChild<ElementRef<HTMLInputElement>>('desktopSearchInput');
+  private readonly mobileSearchInput = viewChild<ElementRef<HTMLInputElement>>('mobileSearchInput');
   private allProducts = signal<Product[] | null>(null);
 
   navItems = computed<NavCategory[]>(() =>
@@ -71,8 +75,11 @@ export class Navbar implements OnInit, OnDestroy {
     public favouritesService: FavouritesService,
     private categoryService: CategoryService,
     private productService: ProductService,
-    public i18n: I18nService
+    public i18n: I18nService,
+    shopNav: ShopNavService
   ) {
+    shopNav.searchEditRequested.pipe(takeUntilDestroyed()).subscribe(() => this.editSearch());
+
     // Гостската количка живее в localStorage; бройката се чете едва след хидратацията,
     // за да не се разминава сървърно и браузърно изрисуваният бадж.
     afterNextRender(() => {
@@ -174,12 +181,33 @@ export class Navbar implements OnInit, OnDestroy {
   toggleMobileMenu() { this.mobileMenuOpen.update(v => !v); }
   closeMobileMenu() { this.mobileMenuOpen.set(false); }
   toggleMobileSearch() {
-    this.mobileSearchOpen.update(v => !v);
-    // The field is created by the @if, so focus it once Angular has rendered it.
-    if (this.mobileSearchOpen() && typeof document !== 'undefined') {
-      setTimeout(() => document.querySelector<HTMLInputElement>('.mobile-search-dropdown input[name="q"]')?.focus());
+    if (this.mobileSearchOpen()) {
+      this.closeMobileSearch();
+    } else {
+      this.openMobileSearch();
     }
   }
+
+  private editSearch(): void {
+    const input = this.desktopSearchInput()?.nativeElement;
+    if (input?.getClientRects().length) {
+      input.focus();
+      input.select();
+      return;
+    }
+    this.openMobileSearch(true);
+  }
+
+  private openMobileSearch(selectText = false): void {
+    this.mobileSearchOpen.set(true);
+    // The field is created by the @if, so wait for Angular to render it.
+    setTimeout(() => {
+      const input = this.mobileSearchInput()?.nativeElement;
+      input?.focus();
+      if (selectText) input?.select();
+    });
+  }
+
   closeMobileSearch() {
     this.mobileSearchOpen.set(false);
     this.searchSuggestionsOpen.set(false);

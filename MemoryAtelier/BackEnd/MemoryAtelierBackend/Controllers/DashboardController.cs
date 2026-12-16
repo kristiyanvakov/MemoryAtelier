@@ -13,6 +13,10 @@ public class DashboardController(DashboardService dashboardService) : Controller
     public async Task<IActionResult> GetStats() =>
         Ok(await dashboardService.GetStatsAsync());
 
+    [HttpGet("new-users")]
+    public async Task<IActionResult> GetNewUsers() =>
+        Ok(await dashboardService.GetNewUsersAsync());
+
     [HttpGet("charts")]
     public async Task<IActionResult> GetCharts() =>
         Ok(await dashboardService.GetChartsAsync());

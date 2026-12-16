@@ -14,11 +14,14 @@
     } @else if (isNew()) {
       <span class="pc-badge">{{ i18n.t('home.newBadge') }}</span>
     }
+    @if (!soldOut() && !hasVariants() && detail()) {
+      <span class="pc-stock">{{ detail() }}</span>
+    }
   </a>
 
   <div class="pc-body">
     <h3 class="pc-name"><a [routerLink]="link()">{{ name() }}</a></h3>
-    @if (detail()) { <div class="pc-detail" [class.pc-detail-alert]="!hasVariants()">{{ detail() }}</div> }
+    @if (detail() && hasVariants()) { <div class="pc-detail">{{ detail() }}</div> }
 
     <div class="pc-foot">
       <span class="pc-price">{{ price() }}</span>

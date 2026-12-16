@@ -1,7 +1,7 @@
 .pd-page {
   max-width: 1140px;
   margin: 0 auto;
-  padding: 32px 24px 80px;
+  padding: 14px 24px 80px;
   font-family: 'Lato', sans-serif;
 }
 
@@ -25,10 +25,12 @@
 .breadcrumb {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #6b5547;
-  margin-bottom: 28px;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: #2c1810;
+  margin-bottom: 20px;
   flex-wrap: wrap;
 }
 .breadcrumb span:not(.bc-sep):not(.bc-current) {
@@ -36,8 +38,8 @@
   transition: color .15s;
 }
 .breadcrumb span:not(.bc-sep):not(.bc-current):hover { color: #a2501f; }
-.bc-sep { color: #ddd; }
-.bc-current { color: #555; font-weight: 500; }
+.bc-sep { color: #2c1810; opacity: .45; }
+.bc-current { color: #2c1810; font-weight: 700; }
 
 /* MAIN LAYOUT */
 .pd-main {
@@ -472,8 +474,8 @@
 .sugg-price { font-size: 18px; font-weight: 700; color: #a2501f; }
 @media (max-width: 640px) { .sugg-name { font-size: 15px; } .sugg-price { font-size: 17px; } }
 /* ── UX: купуваемата зона е събрана и достижима ── */
-.breadcrumb a { color: #6b5547; text-decoration: none; }
-.breadcrumb a:hover { color: #a2501f; text-decoration: underline; }
+.breadcrumb a { color: #2c1810; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .bc-back { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
 .pd-thumb { padding: 0; font: inherit; }
 .pd-review-count { color: #5e4639; }

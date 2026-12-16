@@ -151,6 +151,7 @@ public record RevenueByMonthDto(string Month, decimal Revenue);
 public record SalesByCategoryDto(string Category, int Count);
 
 public record NewUsersByWeekDto(string Week, int Count);
+public record NewUserDto(Guid Id, string Name, string Email, DateTime CreatedAt);
 
 public record DashboardChartsDto(
     List<RevenueByMonthDto> RevenueByMonth,

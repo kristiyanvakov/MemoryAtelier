@@ -6,6 +6,18 @@ namespace MemoryAtelierBackend.Services;
 
 public class DashboardService(AppDbContext db)
 {
+    /// <summary>Клиентите, регистрирани през последните 6 седмици (същият период като графиката), най-новите първи.</summary>
+    public async Task<List<NewUserDto>> GetNewUsersAsync()
+    {
+        var now = DateTime.UtcNow;
+        var from = now.Date.AddDays(-(int)now.DayOfWeek).AddDays(-7 * 5);
+        return await db.Users
+            .Where(user => user.CreatedAt >= from && user.Role != "Admin")
+            .OrderByDescending(user => user.CreatedAt)
+            .Select(user => new NewUserDto(user.Id, user.Name, user.Email, user.CreatedAt))
+            .ToListAsync();
+    }
+
     public async Task<DashboardStatsDto> GetStatsAsync()
     {
         var now = DateTime.UtcNow;

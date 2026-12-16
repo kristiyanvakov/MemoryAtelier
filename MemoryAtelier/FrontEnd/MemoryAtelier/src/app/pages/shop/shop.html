@@ -1,6 +1,5 @@
 <div class="shop">
 
-  <!-- Заглавие, брой, търсене: страницата започва от резултатите, без банер -->
   <header class="shop-head">
     @if (categoryPath().length && !q()) {
       <nav class="crumbs" [attr.aria-label]="i18n.t('shop.breadcrumb')">
@@ -13,52 +12,59 @@
       </nav>
     }
     <h1 class="shop-title">{{ title() }}</h1>
-    @if (categoryDescription()) { <p class="shop-desc">{{ categoryDescription() }}</p> }
-
-    <form class="shop-search" role="search" (submit)="$event.preventDefault(); submitSearch(searchBox.value)">
-      <label class="sr-only" for="shop-q">{{ i18n.t('nav.search') }}</label>
-      <input #searchBox #searchInput id="shop-q" type="search" name="q" autocomplete="off"
-             [value]="q()" [placeholder]="i18n.t('nav.searchPlaceholder')" />
-      <button type="submit" class="shop-search-btn">{{ i18n.t('nav.search') }}</button>
-    </form>
   </header>
 
   <div class="shop-layout">
-  <aside class="shop-side">
+  <aside class="shop-side" [attr.aria-label]="i18n.pick('Филтри', 'Filters')">
+    <div class="side-head">
+      <h2>{{ i18n.pick('Филтри', 'Filters') }}</h2>
+      @if (hasRefinements()) {
+        <button type="button" class="link-btn" (click)="clearFilters()">{{ i18n.pick('Изчисти', 'Clear') }}</button>
+      }
+    </div>
+
+    <div class="fgroup">
+      <label id="f-type-l" class="flabel">{{ i18n.t('shop.type') }}</label>
+      <app-custom-select labelId="f-type-l" [options]="typeItems()" [value]="selType()" (changed)="setValue('type', $event)" />
+    </div>
+    <div class="fgroup">
+      <label id="f-occ-l" class="flabel">{{ i18n.t('shop.occasion') }}</label>
+      <app-custom-select labelId="f-occ-l" [options]="occasionItems()" [value]="selOccasion()" (changed)="setValue('occasion', $event)" />
+    </div>
+    <div class="fgroup">
+      <span id="g-price" class="flabel">{{ i18n.t('shop.price') }}</span>
+      <div class="price-range" role="group" aria-labelledby="g-price">
+        <input #pmin type="number" inputmode="decimal" min="0" step="any" [value]="selMin()" [placeholder]="i18n.pick('От', 'From')" [attr.aria-label]="i18n.pick('Цена от', 'Price from')" (change)="setRange(pmin.value, pmax.value)" />
+        <span aria-hidden="true">–</span>
+        <input #pmax type="number" inputmode="decimal" min="0" step="any" [value]="selMax()" [placeholder]="i18n.pick('До', 'To')" [attr.aria-label]="i18n.pick('Цена до', 'Price to')" (change)="setRange(pmin.value, pmax.value)" />
+        <span class="cur" aria-hidden="true">€</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="shop-main">
   <div class="shop-bar">
     <p class="shop-count" role="status" aria-live="polite">
       @if (catalog.loading()) { {{ i18n.t('shop.loading') }} }
       @else { <strong>{{ items().length }}</strong> {{ i18n.t('common.products') }} }
     </p>
-    <button type="button" class="filters-toggle" [attr.aria-expanded]="filtersOpen()" aria-controls="filters-panel"
-            (click)="filtersOpen.set(!filtersOpen())">
-      {{ i18n.t('shop.filtersAndSort') }}@if (activeCount()) { ({{ activeCount() }}) }
-      <span aria-hidden="true">{{ filtersOpen() ? '▴' : '▾' }}</span>
-    </button>
-  </div>
-
-  <div id="filters-panel" class="filters" [class.open]="filtersOpen()">
-    <div class="field">
-      <label id="f-type-l">{{ i18n.t('shop.type') }}</label>
-      <app-custom-select labelId="f-type-l" [options]="typeItems()" [value]="selType()" (changed)="setValue('type', $event)" />
-    </div>
-    <div class="field">
-      <label id="f-occ-l">{{ i18n.t('shop.occasion') }}</label>
-      <app-custom-select labelId="f-occ-l" [options]="occasionItems()" [value]="selOccasion()" (changed)="setValue('occasion', $event)" />
-    </div>
-    <div class="field">
-      <label id="f-price-l">{{ i18n.t('shop.price') }}</label>
-      <app-custom-select labelId="f-price-l" [options]="priceItems()" [value]="selPrice()" (changed)="setValue('price', $event)" />
-    </div>
-    <div class="field">
+    @if (q() && categoryName()) {
+      <a routerLink="/shop" [queryParams]="{ q: q() }" class="link-btn scope-link">{{ i18n.pick('Търси в целия магазин', 'Search the whole shop') }}</a>
+    }
+    <div class="sort-desk">
       <label id="f-sort-l">{{ i18n.t('shop.sortBy') }}</label>
       <app-custom-select labelId="f-sort-l" [options]="sortItems()" [value]="sort()" (changed)="setValue('sort', $event)" />
     </div>
+    <div class="m-actions">
+      <button type="button" class="filters-toggle" aria-haspopup="dialog" (click)="openSheet('filters')">
+        {{ i18n.pick('Филтри', 'Filters') }}@if (activeCount()) { ({{ activeCount() }}) }
+      </button>
+      <button type="button" class="filters-toggle" aria-haspopup="dialog" (click)="openSheet('sort')">
+        {{ i18n.pick('Подреди', 'Sort') }}
+      </button>
+    </div>
   </div>
 
-  </aside>
-
-  <div class="shop-main">
   @if (activeFilters().length) {
     <div class="chips" role="group" [attr.aria-label]="i18n.t('shop.activeFilters')">
       @for (f of activeFilters(); track f.key) {
@@ -109,6 +115,61 @@
       </ul>
     </section>
   }
+  @if (categoryDescription()) { <p class="shop-desc">{{ categoryDescription() }}</p> }
   </div>
   </div>
+
+  @if (sheet()) {
+    <div class="sheet-backdrop" (click)="closeSheet()"></div>
+    <div #sheetEl class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1" (keydown)="onSheetKey($event)">
+      <div class="sheet-head">
+        <h2 id="sheet-title">{{ sheet() === 'filters' ? i18n.pick('Филтри', 'Filters') : i18n.pick('Подреди по', 'Sort by') }}</h2>
+        <button type="button" class="sheet-x" (click)="closeSheet()" [attr.aria-label]="i18n.pick('Затвори', 'Close')">✕</button>
+      </div>
+      <div class="sheet-body">
+        @if (sheet() === 'filters') {
+          <fieldset class="sheet-group">
+            <legend>{{ i18n.t('shop.type') }}</legend>
+            <div class="sheet-chips">
+              @for (o of typeItems(); track o.value) {
+                <button type="button" class="s-chip" [class.on]="o.value === selType()" [attr.aria-pressed]="o.value === selType()" (click)="setValue('type', o.value)">{{ o.label }}</button>
+              }
+            </div>
+          </fieldset>
+          <fieldset class="sheet-group">
+            <legend>{{ i18n.t('shop.occasion') }}</legend>
+            <div class="sheet-chips">
+              @for (o of occasionItems(); track o.value) {
+                <button type="button" class="s-chip" [class.on]="o.value === selOccasion()" [attr.aria-pressed]="o.value === selOccasion()" (click)="setValue('occasion', o.value)">{{ o.label }}</button>
+              }
+            </div>
+          </fieldset>
+          <fieldset class="sheet-group">
+            <legend>{{ i18n.t('shop.price') }}</legend>
+            <div class="price-range">
+              <input #smin type="number" inputmode="decimal" min="0" step="any" [value]="selMin()" [placeholder]="i18n.pick('От', 'From')" [attr.aria-label]="i18n.pick('Цена от', 'Price from')" (change)="setRange(smin.value, smax.value)" />
+              <span aria-hidden="true">–</span>
+              <input #smax type="number" inputmode="decimal" min="0" step="any" [value]="selMax()" [placeholder]="i18n.pick('До', 'To')" [attr.aria-label]="i18n.pick('Цена до', 'Price to')" (change)="setRange(smin.value, smax.value)" />
+              <span class="cur" aria-hidden="true">€</span>
+            </div>
+          </fieldset>
+        } @else {
+          <div class="sheet-sort" role="radiogroup" [attr.aria-label]="i18n.t('shop.sortBy')">
+            @for (s of sortItems(); track s.value) {
+              <button type="button" role="radio" class="s-radio" [attr.aria-checked]="s.value === sort()" [class.on]="s.value === sort()" (click)="setValue('sort', s.value)">
+                <span>{{ s.label }}</span>
+                @if (s.value === sort()) { <span aria-hidden="true">✓</span> }
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="sheet-foot">
+        @if (sheet() === 'filters' && hasRefinements()) {
+          <button type="button" class="link-btn" (click)="clearFilters()">{{ i18n.t('shop.clearFilters') }}</button>
+        }
+        <button type="button" class="btn-primary sheet-go" (click)="closeSheet()">{{ i18n.pick('Виж', 'Show') }} {{ items().length }} {{ i18n.t('common.products') }}</button>
+      </div>
+    </div>
+  }
 </div>
