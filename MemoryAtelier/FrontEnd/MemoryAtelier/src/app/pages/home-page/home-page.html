@@ -100,6 +100,56 @@
     }
   </section>
 
+  <!-- ПОДАРЪЦИ ПО ПОВОД -->
+  @if (occasions().length) {
+    <section class="block" aria-labelledby="occ-title">
+      <div class="block-head">
+        <div>
+          <div class="block-kicker">{{ i18n.pick('Намери идеята', 'Find the idea') }}</div>
+          <h2 id="occ-title" class="block-title">{{ i18n.pick('Подаръци по повод', 'Gifts by occasion') }}</h2>
+        </div>
+        <a class="block-link" routerLink="/shop">{{ i18n.t('home.seeAll') }}</a>
+      </div>
+      <ul class="occ-grid">
+        @for (o of occasions(); track o.id) {
+          <li>
+            <a class="occ-card" [routerLink]="['/shop']" [queryParams]="{ occasion: o.id }">
+              <img [src]="o.image | thumbUrl" alt="" loading="lazy" decoding="async" width="480" height="640" (error)="onImgFallback($event, o.image)" />
+              <span class="occ-shade" aria-hidden="true"></span>
+              <span class="occ-text">
+                <span class="occ-name">{{ o.label }}</span>
+                <span class="occ-count">{{ o.total }} {{ i18n.t('common.products') }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <!-- ПОДАРЪК ПО БЮДЖЕТ -->
+  @if (budgets().length) {
+    <section class="block" aria-labelledby="bud-title">
+      <div class="block-head">
+        <div>
+          <div class="block-kicker">{{ i18n.pick('За всеки джоб', 'For every budget') }}</div>
+          <h2 id="bud-title" class="block-title">{{ i18n.pick('Подарък по бюджет', 'Gifts by budget') }}</h2>
+        </div>
+      </div>
+      <ul class="bud-grid">
+        @for (b of budgets(); track b.id) {
+          <li>
+            <a class="bud-card" [routerLink]="['/shop']" [queryParams]="{ price: b.id }">
+              <span class="bud-price">{{ budgetLabel(b.id) }}</span>
+              <span class="bud-count">{{ b.total }} {{ i18n.t('common.products') }}</span>
+              <span class="bud-go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   <!-- РЕДОВЕ ПО ВИД ПРОДУКТ -->
   @if (!catalog.loading() && !catalog.failed()) {
     @for (s of sections(); track s.id) {
@@ -116,5 +166,24 @@
       </section>
     }
   }
+
+  <!-- КРАТКА ИСТОРИЯ НА АТЕЛИЕТО -->
+  <section class="block" aria-labelledby="story-title">
+    <div class="story">
+      <h2 id="story-title" class="story-title">{{ i18n.pick('Направено на ръка, с мисъл за вас', 'Made by hand, with you in mind') }}</h2>
+      <p class="story-quote">{{ i18n.t('about.quote') }}</p>
+      <p class="story-text">{{ i18n.t('about.p1') }} {{ i18n.t('about.p2') }}</p>
+      <a class="story-link" routerLink="/about">{{ i18n.pick('Прочети историята ни', 'Read our story') }} →</a>
+    </div>
+  </section>
+
+  <!-- КРАЙ: ЕДНО ГЛАВНО ДЕЙСТВИЕ -->
+  <section class="end-cta" aria-labelledby="end-title">
+    <h2 id="end-title" class="end-title">{{ i18n.pick('Намери подаръка, който ще остане в спомените', 'Find the gift that becomes a memory') }}</h2>
+    <div class="end-actions">
+      <a class="end-btn primary" routerLink="/shop">{{ i18n.pick('Разгледай всички подаръци', 'Browse all gifts') }}</a>
+    </div>
+    <p class="end-help"><a routerLink="/contact">{{ i18n.pick('Нуждаеш се от помощ при избора?', 'Need help choosing?') }}</a></p>
+  </section>
 
 </div>

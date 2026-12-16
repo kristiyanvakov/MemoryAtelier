@@ -1,23 +1,51 @@
 <footer class="footer">
-  <div class="footer-brand">
-    <span>✿</span>
-    <span>{{ i18n.t('home.footer') }}</span>
+  <div class="footer-inner">
+    <div class="footer-col footer-brand">
+      <a routerLink="/" class="footer-logo" [attr.aria-label]="'Memory Atelier'">
+        <img src="/logo-96.webp" alt="" width="48" height="48" loading="lazy" decoding="async" />
+        <span>Memory Atelier</span>
+      </a>
+      <p class="footer-tag">{{ i18n.pick('Ръчно изработени свещи, декор и подаръци — всяко изделие е направено с внимание към детайла.', 'Handmade candles, decor and gifts. Every piece is made with attention to detail.') }}</p>
+      <div class="footer-social">
+        <a href="https://www.instagram.com/memoryatelier25/" target="_blank" rel="noopener noreferrer" [attr.aria-label]="i18n.t('footer.instagram')" [title]="i18n.t('footer.instagram')">
+          <i class="bi bi-instagram"></i>
+        </a>
+        <a href="https://www.facebook.com/profile.php?id=61582893020301" target="_blank" rel="noopener noreferrer" [attr.aria-label]="i18n.t('footer.facebook')" [title]="i18n.t('footer.facebook')">
+          <i class="bi bi-facebook"></i>
+        </a>
+        <a [href]="'mailto:' + email" [attr.aria-label]="i18n.pick('Имейл', 'Email')" [title]="email">
+          <i class="bi bi-envelope"></i>
+        </a>
+      </div>
+    </div>
+
+    <nav class="footer-col" [attr.aria-label]="i18n.pick('Магазин', 'Shop')">
+      <h2 class="footer-head">{{ i18n.pick('Магазин', 'Shop') }}</h2>
+      <ul>
+        <li><a routerLink="/shop">{{ i18n.pick('Всички продукти', 'All products') }}</a></li>
+        @for (c of categories(); track c.id) {
+          <li><a [routerLink]="['/shop']" [queryParams]="{ category: c.id }">{{ i18n.pick(c.name, c.nameEn) }}</a></li>
+        }
+      </ul>
+    </nav>
+
+    <nav class="footer-col" [attr.aria-label]="i18n.pick('Информация', 'Information')">
+      <h2 class="footer-head">{{ i18n.pick('Информация', 'Information') }}</h2>
+      <ul>
+        <li><a routerLink="/about">{{ i18n.t('footer.about') }}</a></li>
+        <li><a routerLink="/faq">{{ i18n.t('footer.faq') }}</a></li>
+        <li><a routerLink="/contact">{{ i18n.t('footer.contact') }}</a></li>
+        <li><a routerLink="/sitemap">{{ i18n.t('footer.sitemap') }}</a></li>
+      </ul>
+    </nav>
   </div>
-  <nav class="footer-links" aria-label="Footer">
-    <a routerLink="/about">{{ i18n.t('footer.about') }}</a>
-    <a routerLink="/faq">{{ i18n.t('footer.faq') }}</a>
-    <a routerLink="/contact">{{ i18n.t('footer.contact') }}</a>
-    <a routerLink="/sitemap">{{ i18n.t('footer.sitemap') }}</a>
-    <a routerLink="/terms">{{ i18n.t('footer.terms') }}</a>
-    <a routerLink="/privacy">{{ i18n.t('footer.privacy') }}</a>
-    <button type="button" class="footer-link-btn" (click)="consent.reopen()">{{ i18n.t('cookies.settings') }}</button>
-  </nav>
-  <div class="footer-social">
-    <a href="https://www.instagram.com/memoryatelier25/" target="_blank" rel="noopener noreferrer" [attr.aria-label]="i18n.t('footer.instagram')" [title]="i18n.t('footer.instagram')">
-      <i class="bi bi-instagram"></i>
-    </a>
-    <a href="https://www.facebook.com/profile.php?id=61582893020301" target="_blank" rel="noopener noreferrer" [attr.aria-label]="i18n.t('footer.facebook')" [title]="i18n.t('footer.facebook')">
-      <i class="bi bi-facebook"></i>
-    </a>
+
+  <div class="footer-bottom">
+    <span>© {{ year }} Memory Atelier. {{ i18n.pick('Всички права запазени.', 'All rights reserved.') }}</span>
+    <nav class="footer-legal" aria-label="Footer">
+      <a routerLink="/terms">{{ i18n.t('footer.terms') }}</a>
+      <a routerLink="/privacy">{{ i18n.t('footer.privacy') }}</a>
+      <button type="button" class="footer-link-btn" (click)="consent.reopen()">{{ i18n.t('cookies.settings') }}</button>
+    </nav>
   </div>
 </footer>

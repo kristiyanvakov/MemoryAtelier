@@ -5,9 +5,9 @@ import { I18nService } from '../../services/i18n/i18n';
 import { SeoService } from '../../services/seo/seo';
 import { Category, Product } from '../../services/auth/auth-types';
 import { ProductCard } from '../../shared/product-card/product-card';
-import { MediumUrlPipe } from '../../shared/thumb-url';
+import { MediumUrlPipe, ThumbUrlPipe } from '../../shared/thumb-url';
 import { HeroImageService } from '../../services/hero-image/hero-image';
-import { groupVariants, productInIds, collectCategoryProducts, shortName } from '../../shared/shop-utils';
+import { PRICE_BUCKETS, inBucket, groupVariants, productInIds, collectCategoryProducts, shortName } from '../../shared/shop-utils';
 
 const FEATURED_COUNT = 12;
 const SECTION_COUNT = 6;
@@ -26,7 +26,7 @@ export interface HeroSlide {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink, ProductCard, MediumUrlPipe],
+  imports: [RouterLink, ProductCard, MediumUrlPipe, ThumbUrlPipe],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css'
 })
@@ -138,6 +138,45 @@ export class HomePage implements OnInit {
       .sort((a, b) => b.total - a.total)
       .slice(0, SECTION_MAX);
   });
+
+  /** Подаръци по повод: поводите с най-много продукти, със снимка на един от тях. */
+  readonly occasions = computed(() => {
+    const all = this.catalog.products();
+    if (all.length === 0) return [];
+    return this.catalog.filterOptions().occasions
+      .map(o => {
+        const list = all.filter(p => productInIds(p, o.ids));
+        const withImg = list.find(p => p.stock > 0 && p.images.length > 0) ?? list.find(p => p.images.length > 0);
+        return { id: o.id, label: o.label, total: groupVariants(list).length, image: withImg?.images[0]?.imageUrl ?? '' };
+      })
+      .filter(o => o.total > 0 && o.image)
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 6);
+  });
+
+  /** Подарък по бюджет: колко артикула има във всяка ценова група. */
+  readonly budgets = computed(() => {
+    const all = this.catalog.products();
+    if (all.length === 0) return [];
+    // като в магазина: първо цената на всеки вариант, после групиране — броят съвпада с резултатите
+    return PRICE_BUCKETS.map(b => ({ id: b.id, total: groupVariants(all.filter(p => inBucket(p.price, b.id))).length }))
+      .filter(b => b.total > 0);
+  });
+
+  budgetLabel(id: string): string {
+    const e = this.i18n.t('shop.euro');
+    switch (id) {
+      case 'lt2': return `${this.i18n.t('shop.priceUpTo')} 2 ${e}`;
+      case '2-5': return `2 – 5 ${e}`;
+      case '5-10': return `5 – 10 ${e}`;
+      default: return `${this.i18n.t('shop.priceOver')} 10 ${e}`;
+    }
+  }
+
+  onImgFallback(ev: Event, src: string): void {
+    const img = ev.target as HTMLImageElement;
+    if (img.src !== src) img.src = src;
+  }
 
   readonly typeLabel = (p: Product) =>
     this.catalog.filterOptions().types.find(t => productInIds(p, t.ids))?.label ?? '';

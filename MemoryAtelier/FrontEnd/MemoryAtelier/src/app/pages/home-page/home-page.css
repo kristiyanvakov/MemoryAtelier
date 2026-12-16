@@ -102,7 +102,67 @@ a.slide-caption:hover { text-decoration: underline; }
   .cat-name { font-size: 16px; padding: 10px 12px 2px; }
   .cat-count { padding: 0 12px 12px; font-size: 13px; }
 }
+/* ---------- Подаръци по повод ---------- */
+.occ-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+@media (max-width: 1100px) { .occ-grid { grid-template-columns: repeat(3, 1fr); } }
+.occ-card { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: #f5ebe3; text-decoration: none; color: #fff; }
+.occ-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.occ-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(44,24,16,.78) 0%, rgba(44,24,16,.25) 45%, rgba(44,24,16,0) 70%); }
+.occ-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px; display: flex; flex-direction: column; gap: 2px; }
+.occ-name { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; line-height: 1.2; }
+.occ-count { font-size: 14px; opacity: .92; }
+.occ-card:hover img { transform: scale(1.06); }
+.occ-card:focus-visible { outline: 3px solid #a2501f; outline-offset: 3px; }
+
+/* ---------- Подарък по бюджет ---------- */
+.bud-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.bud-card {
+  position: relative; display: flex; flex-direction: column; gap: 4px; padding: 22px 22px 20px; border-radius: 18px;
+  background: linear-gradient(135deg, #fbeadf, #fdf3ec); border: 1.5px solid #ecd3c1; text-decoration: none; color: #2c1810;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.bud-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(162,80,31,.16); border-color: #a2501f; }
+.bud-card:focus-visible { outline: 3px solid #a2501f; outline-offset: 3px; }
+.bud-price { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #a2501f; }
+.bud-count { font-size: 14px; color: #5e4639; }
+.bud-go { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 24px; color: #a2501f; transition: transform .2s; }
+.bud-card:hover .bud-go { transform: translate(4px, -50%); }
+
+/* ---------- История на ателието ---------- */
+.story { margin-top: 24px; padding: 40px clamp(20px, 5vw, 64px); border-radius: 24px; background: linear-gradient(135deg, #fbeadf, #fdf3ec); border: 1.5px solid #ecd3c1; color: #4a362b; text-align: center; }
+.story-title { font-family: 'Playfair Display', serif; font-size: clamp(22px, 2.8vw, 32px); margin: 0 0 16px; color: #2c1810; }
+.story-quote { max-width: 720px; margin: 0 auto 16px; font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(16px, 1.8vw, 20px); line-height: 1.6; color: #6e320f; }
+.story-text { max-width: 640px; margin: 0 auto 18px; font-size: 16px; line-height: 1.65; }
+.story-link { color: #8f4318; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.story-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.story-link:focus-visible { outline: 2px solid #a2501f; outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- Финална покана ---------- */
+.end-cta { max-width: 1560px; margin: 32px auto 0; padding: 40px var(--gutter) 28px; text-align: center; background: radial-gradient(ellipse at 50% 0%, #fbeadf 0%, rgba(251,234,223,0) 70%); }
+.end-title { font-family: 'Playfair Display', serif; font-size: clamp(26px, 3.4vw, 40px); margin: 0 auto 22px; max-width: 760px; color: #2c1810; }
+.end-help { margin: 14px 0 0; }
+.end-help a { color: #8f4318; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.end-help a:hover { color: #6e320f; }
+.end-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.end-btn {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; text-decoration: none;
+  border: 2px solid #a2501f; color: #8f4318; background: #fff; font: 700 15px 'Lato', sans-serif; transition: background .2s, color .2s;
+}
+.end-btn:hover { background: #fdf0e8; }
+.end-btn.primary { background: #a2501f; color: #fff; }
+.end-btn.primary:hover { background: #843f15; border-color: #843f15; }
+.end-btn:focus-visible { outline: 3px solid #2c1810; outline-offset: 3px; }
+@media (max-width: 900px) {
+  .occ-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .occ-name { font-size: 17px; }
+  .bud-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .bud-card { padding: 16px 14px; }
+  .bud-price { font-size: 22px; }
+  .bud-go { display: none; }
+  .end-cta { padding: 36px var(--gutter) 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
-  .cat-tile, .hero-cta, .slide, .ctl, .dot::after { transition: none; }
+  .cat-tile, .hero-cta, .slide, .ctl, .dot::after, .occ-card img, .bud-card, .bud-go, .end-btn { transition: none; }
 }
